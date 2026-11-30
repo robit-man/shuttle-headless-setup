@@ -17,6 +17,14 @@ has Internet access. It may use the provisioner's direct-link forwarding or the
 regular LAN. The headless path does not need a desktop, monitor or tray panel;
 do not install a desktop just to display the tray.
 
+When running it through SSH, use an interactive terminal for the upstream
+installer's sudo password prompts. For example, from this checkout:
+
+```bash
+ssh -t -o StrictHostKeyChecking=yes \
+  -o UserKnownHostsFile=.state/private/installed_known_hosts USER@ACTUAL_LAN_IP
+```
+
 ## Install using the upstream headless procedure
 
 1. Read the current upstream **headless** section at the link above. Use its
@@ -41,6 +49,7 @@ identity/state. On a fresh setup, use the headless package path above.
 After installation, these commands run **as the Shuttle user**, without sudo:
 
 ```bash
+set -eu
 umask 077
 relay_handoff_dir="${XDG_STATE_HOME:-$HOME/.local/state}/shuttle-setup"
 install -d -m 700 "$relay_handoff_dir"
