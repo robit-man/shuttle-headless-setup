@@ -1,0 +1,17 @@
+.state/
+.state-*/
+site.json
+*.local.json
+*.iso
+*.img
+*.qcow2
+*.log
+*.pyc
+__pycache__/
+.venv/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+.env
+.env.*

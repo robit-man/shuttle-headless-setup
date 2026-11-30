@@ -1,0 +1,88 @@
+# Start here: a headless Shuttle, with no conversation memory
+
+This repository is the operating procedure. Read `README.md`,
+`docs/AGENT-START.md`, and `docs/HARDWARE.md` before requesting physical actions.
+Use `docs/runbooks/` in order. Record each phase in the private run directory.
+
+## Scope and defaults
+
+- Provision or recover an x86_64 Shuttle, especially XH510G/XH510G2, using an
+  Ubuntu workstation, a dedicated Ethernet cable and Ubuntu Server 24.04 LTS.
+- Preserve the workstation's Wi-Fi/default route and every unrelated disk,
+  network profile, firewall rule, service and application.
+- The normal final account is `shuttle`. Generate a fresh random password for
+  each run, enable password SSH for that account, verify it, and give the user
+  the **actual IP, username, password and SSH command** at the end.
+- Do not assume the example MAC, interface names, disk serial, IP, firmware
+  revision, device numbering or an old password belongs to this machine.
+- The recorded installation succeeded on physical hardware. The generalized
+  tools were validated without access to that box; see `docs/VERIFICATION.md`.
+
+## First actions
+
+1. Ask what already boots, what can be connected, and whether existing data must
+   survive. An existing reachable OS is a recovery task, not permission to wipe.
+2. Read private `./shuttle status` if a run exists. Never regenerate credentials
+   over an existing run or repeat an uncertain installation approval.
+3. Inspect workstation interfaces, routes, link state and DHCP traffic. Measure
+   the target MAC from packets. Correlate it with the physical cable and label.
+4. Obtain only missing information. Existing task-specific authorization carries
+   forward; do not ask for the same approval repeatedly.
+5. Use `./shuttle doctor`, then the documented phase commands. Rendering and
+   planning are read-only with respect to host networking and target disks.
+
+## Firmware and hardware rules
+
+- Ethernet lights prove link, not PXE. Caps Lock proves keyboard response, not a
+  selected boot menu. DHCP/PXE requests are the observable milestone.
+- Intel F-series CPUs lack integrated graphics. Motherboard HDMI/DP cannot
+  supply video without a graphics-capable CPU; troubleshoot the actual CPU.
+- The tested underside M.2 socket was SATA-only. It is separate from the
+  2.5-inch SATA bay. An NVMe module fitting mechanically does not make it NVMe.
+- A PCIe-to-NVMe adapter exposed the second drive. Shut down and unplug before
+  installation. Disk numbers swapped afterward: select by stripped serial and
+  recorded UUID, never `/dev/nvme0n1` or model alone.
+- Do not invent a universal blind BIOS arrow-key sequence. Test one bounded
+  hypothesis at a time while observing packets. If PXE is disabled and its
+  firmware state cannot be established, request an appropriate console path.
+
+## Destructive boundary
+
+Do not release the installer pause until you have fresh inventory, a unique
+short serial, exact udev `ID_SERIAL`, size, firmware mode and signature/mount
+checks. Obtain the user's approval for that exact target and erase operation.
+If that approval is already explicit in the task, record it and proceed.
+`--execute --erase-serial ...` is a technical guard, not a substitute for scope.
+Existing-data erasure additionally requires explicit approval and
+`--allow-existing-data`. Mounted targets always fail closed.
+
+Never make a failed check green by dropping a serial/MAC/host-key check,
+disabling signature verification, or selecting the first/largest disk. A lost
+SSH response after approval is an unknown outcome: inspect; do not replay.
+
+## Access, privacy and completion
+
+- Private keys, passwords, hashes, raw inventory, installer seeds and machine
+  reports stay under ignored `.state/` (700; secret files 600). Never commit or
+  post them in an issue, PR, screenshot or public CI log.
+- Use the per-run installer key only for the paused live environment. Do not
+  export the workstation's general SSH key to another machine.
+- Pin installer and installed host keys separately. A first-boot regeneration
+  is expected history, not permission to silently accept an arbitrary new key.
+- Read `docs/runbooks/05-first-login-and-handoff.md`. Test password-only SSH
+  with key authentication disabled, verify the expected system disk and
+  machine ID, user write/fsync/read access, SSD boot and system health.
+- Stop the exact PXE services and remove only this run's NAT/profile changes.
+  Never reset UFW/iptables or disconnect Wi-Fi as a cleanup shortcut.
+- Only after successful verification run `./shuttle credentials`. Finish with
+  an actual private user handoff, not a key path on the workstation or an offer
+  to enable login later. If a check fails, state it clearly and continue repair.
+- Keep brief progress updates during work. Report measured facts and remaining
+  uncertainty; do not quote a transfer ETA before measuring the current stage.
+
+## Maintaining this package
+
+Run `.venv/bin/python tools/check.py` (see `CONTRIBUTING.md`) before pushing.
+Keep `AGENTS.md` canonical; agent-specific entry files only point here.
+Do not claim a new physical installation test without actually performing one.
+Use focused commits without tool attribution; wait for GitHub CI to pass.

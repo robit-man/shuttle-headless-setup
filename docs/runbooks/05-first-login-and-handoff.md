@@ -1,0 +1,146 @@
+# 05 — Verify SSD boot, migrate to LAN, and give access to the owner
+
+## Pin the installed system separately
+
+The original install regenerated its SSH host key at first boot despite an
+attempt to copy the live key. Expect a **new installed identity**, verify it,
+and pin it separately from the live installer:
+
+```bash
+./shuttle scan --host 192.168.77.2
+./shuttle trust --kind installed --host 192.168.77.2 \
+  --fingerprint SHA256:ACTUAL_INSTALLED_FINGERPRINT
+./shuttle verify --host 192.168.77.2
+```
+
+Correlate with the same direct physical cable and observed MAC. A host-key
+change on an untrusted network is not explained merely by an installation plan.
+Never disable strict host checking or replace the pin silently.
+
+Verification uses the generated password with **public-key authentication
+disabled**, then password sudo. It checks the expected MAC and system-disk
+serial behind `/`, UEFI/ext4 disk boot, machine ID, `/srv/data` ownership and a
+write/fsync/read as the account, effective password SSH and failed systemd units.
+It writes private `reports/verification.json`. It does not print the password.
+
+Also inspect the actual boot entry and storage/network details:
+
+```bash
+# Log in using the new account and password:
+ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password USER@DIRECT_IP
+sudo efibootmgr -v
+findmnt / /boot/efi /srv/data
+lsblk -f
+ip -br -4 address
+ip -4 route
+sudo systemctl --failed
+```
+
+Ubuntu's SSD entry should be the intended boot/current entry. Do not copy the
+historical `0000`/boot-order values to another firmware. If modifying priority
+is necessary, inspect the exact current EFI entries first.
+
+## Move to the regular LAN
+
+1. Shut down gracefully (`sudo systemctl poweroff`) and wait for power-off.
+2. Move the Shuttle cable to the owner's router/switch, keeping the workstation
+   on Wi-Fi. Power on the Shuttle.
+3. Find its DHCP lease by the **observed MAC**. The old isolated IP no longer
+   identifies it. Router leases are preferred; `ip neigh` is supplementary and
+   may omit a client the workstation has not contacted.
+4. Scan the measured LAN IP. Its installed fingerprint must match the pin from
+   the direct link; add that address to this run's installed known-host file.
+5. Verify password SSH, machine ID and storage again at the LAN address:
+
+```bash
+./shuttle scan --host ACTUAL_LAN_IP
+./shuttle trust --kind installed --host ACTUAL_LAN_IP \
+  --fingerprint SHA256:SAME_INSTALLED_FINGERPRINT
+./shuttle verify --host ACTUAL_LAN_IP
+```
+
+The reference topology had a Wi-Fi workstation and a wired switch-connected
+Shuttle; that is normal. Do not try to put the workstation's Internet back on
+the now-unused direct Ethernet cable. A router DHCP reservation can stabilize
+the address with the owner's authorization. Cross-site access needs an existing
+VPN/approved remote-access path; a private LAN IP is not globally routable.
+
+## Stop exactly this run's provisioning resources
+
+```bash
+bash .state/network-down.sh
+ip -4 route get 1.1.1.1
+```
+
+The script stops only its named DHCP/HTTP units, removes the three exact
+commented rules and deletes its own temporary NetworkManager profile. It does
+not flush firewalls, delete other profiles, reset routing, or restart unrelated
+containers. If startup failed halfway, the same marker and exact cleanup apply.
+
+Review any firewall exceptions you added manually and remove exactly those.
+If IPv4 forwarding was changed from 0, restore that prior value only after
+checking no other routing/VPN/container user now needs it. The bounded journal
+namespace configuration remains installed; it is not an active boot service.
+
+Confirm a normal SSD boot with the PXE server stopped. The installed account
+must still be reachable. Re-run verification if a final reboot or address change
+occurred; a password/login result from another address is not final evidence.
+
+## Final handoff — required
+
+```bash
+./shuttle credentials
+```
+
+This command refuses unverified or stale runs. Give its actual values privately
+to the user in this format:
+
+```text
+Password login is enabled and tested.
+SSH: ssh <actual-username>@<actual-LAN-IP>
+Username: <actual-username>
+Password: <fresh generated password from this run>
+Host fingerprint: <verified installed fingerprint>
+```
+
+Do not give only a workstation key path, a placeholder password, or an offer to
+enable password login later. Another machine must be able to use the account's
+password. Never put the resulting handoff in GitHub, public logs or screenshots.
+
+After the owner has retained the password, retire only this run's temporary
+installer key and served seed, with PXE stopped. Preserve required private
+verification/identity records for future recovery. A later agent can start from
+those records and the owner's credentials; no conversation memory is required.
+
+## Existing OS: enable password login without reinstalling
+
+If a trusted SSH/key/console login already exists, preserve the OS and disks.
+Verify machine identity and the intended account first. With the owner's
+authorization, generate a new random password (`secrets.token_urlsafe(18)` is
+the kit's mechanism) and set it using `chpasswd` through stdin, or `sudo passwd
+USER` interactively. Do not pass a password on a process command line.
+
+Back up `/etc/ssh/sshd_config`. Append a user-specific block **at the end** of
+the main file, after global directives and Includes:
+
+```text
+Match User ACTUAL_USER
+    PasswordAuthentication yes
+```
+
+Inspect existing Match blocks first; avoid conflicting duplicates. Do not place
+a Match block in an early Include that would accidentally put later global
+directives inside a Match context. `Match all` is not a general escape back to
+every global-only setting.
+
+```bash
+sudo sshd -t
+sudo sshd -T -C user=ACTUAL_USER,host=ACTUAL_HOST,addr=CLIENT_IP
+sudo systemctl reload ssh.service
+```
+
+Effective `passwordauthentication` must be `yes` and `authenticationmethods`
+must permit password-only authentication. Keep the working trusted session
+open until a **separate** password-only SSH login succeeds. Restore the exact
+configuration backup if validation/reload fails. Then hand the new password to
+the owner privately. Do not change root login or unrelated users as a shortcut.
