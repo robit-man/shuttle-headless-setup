@@ -17,7 +17,7 @@ application deployments are outside its scope.
 ```bash
 git clone https://github.com/robit-man/shuttle-headless-setup.git
 cd shuttle-headless-setup
-codex "Read AGENTS.md and docs/AGENT-START.md. Help me set up my headless Shuttle."
+codex --yolo "Read AGENTS.md and docs/AGENT-START.md. Help me set up my headless Shuttle."
 ```
 
 `AGENTS.md` is the repository entry point for Codex. `CLAUDE.md` and the Copilot
