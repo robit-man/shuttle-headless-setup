@@ -43,11 +43,12 @@ Device Configuration. In that layout, LAN Boot ROM is five Down presses from
 High Definition Audio. The sequence below uses the menu order and starting
 selections shown on printed pages 6 and 12. Use the blind sequence only after
 confirming the actual firmware has that layout, LAN Function is enabled, and
-LAN Boot ROM is disabled. This sequence was derived from the manual screenshots.
+LAN Boot ROM is disabled. The menu steps come from the manual screenshots. The
+20-second Delete timing comes from the recorded XH510G2 boot in section 2.
 [Shuttle XH410G manual](https://download.shuttle.com/MiniPC%26AIO/slim/XH410G/Manual/USER_MANUAL.PDF)
 
 ```text
-Power on → tap Delete to enter Setup
+Power on → immediately tap Delete repeatedly for 20 seconds → stop
 Right ×1 → Advanced
 Down ×4 → Enter → OnBoard Device Configuration
 Down ×5 → Onboard LAN Boot ROM
