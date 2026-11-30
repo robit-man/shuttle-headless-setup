@@ -26,6 +26,10 @@ def run(*args):
 
 
 def documentation_links():
+    public = set(candidates(ROOT))
+    for required in ("AGENTS.md", "README.md", "examples/site.json", "shuttle", "docs/AGENT-START.md"):
+        if required not in public:
+            raise RuntimeError(f"Required clone artifact is missing or ignored: {required}")
     for name in candidates(ROOT):
         if not name.endswith(".md"):
             continue

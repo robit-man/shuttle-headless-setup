@@ -1,6 +1,6 @@
 .state/
 .state-*/
-site.json
+/site.json
 *.local.json
 *.iso
 *.img

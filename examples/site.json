@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "pxe_interface": "enxREPLACE",
+  "uplink_interface": "wlan0",
+  "subnet": "192.168.77.0/24",
+  "server_ip": "192.168.77.1",
+  "target_ip": "192.168.77.2",
+  "target_mac": "02:11:22:33:44:55",
+  "http_port": 8089,
+  "dns_servers": ["1.1.1.1", "8.8.8.8"],
+  "username": "shuttle",
+  "hostname": "shuttle-headless",
+  "root_gib": 128,
+  "timezone": "Etc/UTC",
+  "release_url": "https://releases.ubuntu.com/24.04/",
+  "iso_filename": "ubuntu-24.04.5-live-server-amd64.iso",
+  "signing_keyring": "/usr/share/keyrings/ubuntu-archive-keyring.gpg"
+}
