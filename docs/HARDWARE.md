@@ -15,6 +15,12 @@ flash firmware automatically. [Intel suffix reference](https://www.intel.com/con
 
 ## Two M.2 sockets do not mean two NVMe sockets
 
+The XH410G has one M.2 SSD socket that supports SATA or PCIe/NVMe, one
+M.2-2230 wireless slot, and a separate 2.5-inch SATA bay. Its firmware manual
+lists **M.2 PCIe/SATA Select** under **OnBoard Device Configuration**. If an
+installed M.2 drive is missing, check its protocol and the selected firmware
+mode for the socket. [Shuttle XH410G specifications](https://www.shuttle.eu/en/products/slim/xh410g/spec)
+
 Shuttle's XH510G2 specification lists two M.2-2280 SSD sockets, both SATA-capable,
 with NVMe/PCIe supported by only one. On the tested board, the underside socket
 was SATA-only. It is **a separate M.2 socket**, not the 2.5-inch SATA bay.
@@ -37,7 +43,13 @@ for installer matching, and filesystem UUID in fstab.
 
 ## Firmware prerequisites
 
-The reference firmware exposed:
+The XH410G has PXE-capable onboard Ethernet. Its firmware manual lists **Delete**
+to enter Setup, **OnBoard LAN Function** and **Onboard LAN Boot ROM** in
+**Advanced → OnBoard Device Configuration**, and **F4** to save and exit. Use
+[runbook 00](runbooks/00-keyboard-only-bootstrap.md) for the operator steps.
+[Shuttle XH410G manual](https://download.shuttle.com/MiniPC%26AIO/slim/XH410G/Manual/USER_MANUAL.PDF)
+
+The XH510G2 reference firmware exposed:
 
 - **Delete**: BIOS setup.
 - **Advanced → Onboard Device Configuration**: `Onboard i219 Function` and

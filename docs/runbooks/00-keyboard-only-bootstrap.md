@@ -1,43 +1,79 @@
 # 00 — Keyboard-only bootstrap: from a blank screen to agent SSH
 
-This is the missing hands-on bridge: the owner has a USB keyboard and Ethernet,
-the motherboard video outputs do not work, and the agent cannot yet see a live
-OS. It records the **actual successful sequence recovered from the original
-October 16 conversation**, followed by the network and SSH checkpoints.
+## 1. Start with the owner at the keyboard
 
-The reference machine was an XH510G2 with the shared XH510G board, BIOS 1.05 and
-an i3-10105F. The sequence was derived from the published XH510G2 BIOS layout
-(the original instructions cited printed manual pages 6 and 13). It assumes the
-same menu arrangement and **LAN Boot ROM currently disabled**. It is a
-firmware-specific recovery procedure, not a universal sequence for every PC.
+If the owner needs to put the Shuttle into network boot before it is reachable,
+give them the model-specific keyboard instructions first. Use the model and
+label MAC they already provided. Complete the first keyboard attempt before
+expecting SSH or live inventory. The full intake, `./shuttle doctor`, ISO
+download and boot server can follow this first attempt.
 
-## 1. The agent prepares first
-
-Before asking the owner to touch the keyboard:
-
-1. Read `../HARDWARE.md` and runbooks 01–02. Confirm the CPU/video situation,
-   physical link, isolated topology and the scope of any firmware changes.
-2. Have the verified boot assets, DHCP/TFTP and HTTP services ready. Preserve
-   the workstation's Wi-Fi Internet route.
-3. Start a bounded capture of **all** DHCP traffic on the dedicated cable; do
-   not filter solely on a MAC that may have been transcribed incorrectly.
-4. Explain that this attempt changes a persistent firmware setting and saves
-   it. Proceed only when the owner has authorized that change for this box.
-5. Confirm no running OS/installer is performing disk writes before a forced
-   power-off. Prefer an already powered-off box or graceful shutdown when one
-   is available.
+1. Read [the hardware notes](../HARDWARE.md). Have the owner keep the USB
+   keyboard and direct Ethernet cable connected. Start from powered off or
+   have the owner shut down gracefully if an OS is running.
+2. If the dedicated Ethernet interface is known, start the passive capture
+   below before power-on. Watch all DHCP traffic on that cable so a mistyped
+   label MAC cannot hide the request. This capture works without a DHCP server.
+3. Give the applicable keyboard sequence. Explain that saving the LAN boot
+   settings changes firmware configuration and get the owner's authorization
+   for that change. Use the XH410G steps below or the recorded XH510G2 sequence
+   in section 2 when its firmware and starting state match.
+4. Stop firmware navigation once PXE packets appear. Identify the source MAC
+   and client architecture. If boot services were still being prepared, finish
+   runbooks 01–02, then use the single normal restart in section 3 after the
+   first PXE attempt has timed out.
 
 An example observer command (replace the interface):
 
 ```bash
-sudo timeout 180 tcpdump -ni ACTUAL_PXE_NIC -c 200 -e \
-  'arp or udp port 67 or udp port 68 or udp port 69 or tcp port 8089'
+sudo timeout 180 tcpdump -p -l -n -i ACTUAL_PXE_NIC -c 200 -e -vv \
+  'arp or (udp and (port 67 or port 68 or port 69)) or tcp port 8089'
 ```
 
-Use the private service logs alongside the capture. The agent should be ready
-to read the result as soon as the owner's action finishes.
+Use private service logs alongside the capture once services are running. If
+the first attempt is silent, verify the cable path, link and capture interface.
+If firmware state remains uncertain, use a temporary console before saving any
+changes.
 
-## 2. Exact keyboard sequence that worked
+### XH410G keyboard sequence
+
+Shuttle's manual shows Main as the initial Setup tab, TPM Configuration as the
+first Advanced item, and High Definition Audio as the first item in OnBoard
+Device Configuration. In that layout, LAN Boot ROM is five Down presses from
+High Definition Audio. The sequence below uses the menu order and starting
+selections shown on printed pages 6 and 12. Use the blind sequence only after
+confirming the actual firmware has that layout, LAN Function is enabled, and
+LAN Boot ROM is disabled. This sequence was derived from the manual screenshots.
+[Shuttle XH410G manual](https://download.shuttle.com/MiniPC%26AIO/slim/XH410G/Manual/USER_MANUAL.PDF)
+
+```text
+Power on → tap Delete to enter Setup
+Right ×1 → Advanced
+Down ×4 → Enter → OnBoard Device Configuration
+Down ×5 → Onboard LAN Boot ROM
++ ×1 → Enabled
+F4 → Enter → save and restart
+Wait for the agent to check for a DHCP/PXE request
+```
+
+If the firmware layout or starting settings are unknown, use a temporary
+display through the installed CPU's graphics or a suitable discrete GPU and
+follow the named menus:
+
+1. Power on and tap **Delete** to enter Setup.
+2. Open **Advanced → OnBoard Device Configuration**. Check that **OnBoard LAN
+   Function** and **Onboard LAN Boot ROM** are both **Enabled**.
+3. In **Boot → Boot Device Priority**, choose the UEFI network option for the
+   first boot when the firmware lists one. Use the entry shown by this unit.
+4. Press **F4**, then **Enter** to save changes and exit. Leave the keyboard
+   alone while the agent checks for DHCP/PXE.
+
+## 2. Recorded XH510G2 keyboard sequence
+
+The reference machine was an XH510G2 with the shared XH510G board, BIOS 1.05 and
+an i3-10105F. The sequence assumes the reference menu arrangement and **LAN Boot
+ROM currently disabled**. The original instructions cited printed pages 6 and
+13 of the XH510G2 manual.
 
 The original instructions, delivered at **2026-10-16 08:49:31 UTC**:
 

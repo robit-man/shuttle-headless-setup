@@ -1,5 +1,9 @@
 # 01 — Discovery before changing anything
 
+When the owner needs keyboard input to make the Shuttle reachable on Ethernet,
+start with [runbook 00](00-keyboard-only-bootstrap.md) and return here after the
+first keyboard attempt.
+
 ## Existing OS first
 
 If the box already boots and has a usable login, find its address through the
@@ -36,7 +40,9 @@ the expected MAC when PXE is not yet enabled; confirm it against actual packets.
 Read Ethernet source addresses and DHCP `chaddr`/client architecture. The
 reference run initially had a mistyped MAC; matching the wrong MAC caused the
 known-client DHCP policy to ignore the real box. Measure it from traffic and
-check the hardware label. The sample `02:11:22:33:44:55` is fictitious.
+check it against the hardware label or the MAC the owner already supplied.
+Convert a 12-digit label to six colon-separated pairs for `site.json`. The
+sample `02:11:22:33:44:55` is fictitious.
 
 If no boot traffic arrives, validate the server-side interface/cable and move to
 the firmware decision tree. Do not repeatedly ask the owner to reboot while

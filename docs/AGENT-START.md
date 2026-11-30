@@ -3,6 +3,20 @@
 The owner may have only a keyboard and Ethernet. They should not need to repeat
 the prior conversation or supply a display that their CPU cannot drive.
 
+## Keyboard first when the Shuttle is unreachable
+
+If the owner tells you that firmware keyboard input is required to make the
+Shuttle visible on Ethernet, start with [runbook 00](runbooks/00-keyboard-only-bootstrap.md).
+Use the model and MAC they supplied, confirm the cable path if needed, and give
+the keyboard steps for that model. A label MAC written as 12 hex digits can be
+read as six pairs, for example `021122334455` becomes `02:11:22:33:44:55`.
+
+You can watch the dedicated cable for DHCP/PXE during the first keyboard attempt
+even when the boot server is not ready. Once the owner has done the sequence and
+you see traffic, stop BIOS navigation. Complete server preparation in runbook 02
+and make one ordinary restart if the initial PXE attempt timed out. Continue
+with [runbook 01](runbooks/01-discovery.md) if the traffic points to an existing OS.
+
 ## Establish these facts once
 
 1. Model, board/firmware revision if known, CPU model, installed RAM and disks.
@@ -22,6 +36,7 @@ Do not ask again for an action the user has already authorized.
 
 | State | Inspect | Next action | Boundary |
 | --- | --- | --- | --- |
+| Keyboard input required for Ethernet | Model, applicable firmware procedure, direct cable | Start at runbook 00 and watch for DHCP/PXE | Confirm the firmware layout before saving changes |
 | Existing OS reachable | Current login and hardware | Recover/configure SSH; runbook 05 | No reinstall implied |
 | No run directory | Interfaces/routes and equipment | Edit `site.json`, doctor, init | Local private files only |
 | Initialized | `./shuttle status` | Fetch and render | No target disk changes |
@@ -36,10 +51,10 @@ Do not ask again for an action the user has already authorized.
 
 ## Reading sequence
 
-Read `HARDWARE.md` and runbook 00's keyboard-only bootstrap before requesting
-physical actions. Prepare discovery/services through 01–02 before executing
-the keyboard sequence, then continue with 03–05 and the required headless Relay
-procedure in 07. Use runbook 06 only if adding a second drive.
+Read [HARDWARE.md](HARDWARE.md) and runbook 00 before requesting physical actions.
+Start at 00 when firmware input is needed for Ethernet. Use 01–02 for discovery
+and verified boot services, then 03–05 for inspection and installation and 07
+for the required headless Relay. Use runbook 06 only if adding a second drive.
 `TROUBLESHOOTING.md` gives bounded observations when a milestone fails.
 `SOURCES.md` links the official material and marks vendor-specific facts.
 

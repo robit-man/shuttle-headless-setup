@@ -8,6 +8,8 @@ this publication task.
 
 ## Primary references
 
+- [Shuttle XH410G specifications](https://www.shuttle.eu/en/products/slim/xh410g/spec) document the PXE-capable NIC, graphics and storage slots.
+- [Shuttle XH410G manual](https://download.shuttle.com/MiniPC%26AIO/slim/XH410G/Manual/USER_MANUAL.PDF) documents the firmware menus and the setup and save keys.
 - [Shuttle XH510G2 specification and board layout](https://www.shuttle.eu/fileadmin/resources/download/spec/slim/XH510G2_e.pdf): CPU/graphics dependence, M.2 protocols, PCIe and chassis details.
 - [Shuttle XH510G2 manual](https://download.shuttle.com/MiniPC%26AIO/slim/XH510G2/Manual/USER_MANUAL.PDF): firmware menus and Save & Exit. Check the actual revision before navigation.
 - [Shuttle BIOS FAQ](https://faq.shuttle.eu/faq%3Ahardware%3Abios): model-dependent boot-menu keys.

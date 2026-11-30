@@ -28,12 +28,12 @@ If no requests arrive, verify the link, interface and bounded capture first.
 Use `HARDWARE.md` for the actual firmware settings. A boot-menu key can request
 the menu; an unobserved Enter/arrow sequence does not prove which entry ran.
 
-Follow [runbook 00](00-keyboard-only-bootstrap.md) for the recovered keyboard-only
-bootstrap. It preserves the exact successful Delete/arrow/`+`/F4 sequence, its
-firmware assumptions, failed F7/F11 attempts, observed PXE milestones and the
-subsequent Ctrl+Alt+Delete retry. Once packets appear, stop BIOS navigation and
-finish the server/SSH steps. If the firmware state/layout cannot be justified,
-use a suitable console instead of assuming Ethernet supplies BIOS control.
+Follow [runbook 00](00-keyboard-only-bootstrap.md) for the model-specific
+keyboard bootstrap. It documents the XH410G menu layout, the recorded
+XH510G2 Delete/arrow/`+`/F4 sequence, and the single Ctrl+Alt+Delete retry after
+a PXE timeout. Once packets appear, stop BIOS navigation and finish the
+server/SSH steps. If the firmware layout or state cannot be established for
+blind input, use a suitable console.
 
 ## Inspect the paused installer
 

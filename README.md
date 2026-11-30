@@ -40,11 +40,11 @@ and the **SATA-only underside M.2 socket** on the tested board.
 
 ## Only a keyboard and Ethernet?
 
-Read the [recovered keyboard-only bootstrap](docs/runbooks/00-keyboard-only-bootstrap.md).
-It contains the exact successful Delete/arrow/`+`/F4 sequence, timing, firmware
-assumptions, unsuccessful F7/F11 attempts, the one Ctrl+Alt+Delete retry, and the
-packet/download/SSH milestones that made the box visible to the agent. Prepare
-the boot server first; stop firmware key presses once PXE traffic appears.
+Start with the [keyboard-only bootstrap](docs/runbooks/00-keyboard-only-bootstrap.md)
+if firmware input is needed to make the Shuttle visible on Ethernet. It covers
+the XH410G firmware menus and the recorded XH510G2 Delete/arrow/`+`/F4 sequence.
+The agent can watch for the first PXE request while the boot server is still
+being prepared. Stop firmware key presses when PXE traffic appears.
 
 ## Operator quick start
 

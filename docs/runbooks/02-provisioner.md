@@ -85,7 +85,11 @@ and add only interface-scoped UDP 67/69 (including TFTP reply traffic) and TCP
 8089 access as required. Record exact additions for exact removal. Firewall
 implementations differ; no broad automatic UFW change is supplied.
 
-## Verify before asking for a boot
+## Verify before asking the Shuttle to load the installer
+
+The first keyboard attempt in [runbook 00](00-keyboard-only-bootstrap.md) can
+establish that the Shuttle sends PXE requests before these services are ready.
+Check the services here before the boot that will load the installer.
 
 Read the generated run ID with `./shuttle status`. Use its unit prefix:
 

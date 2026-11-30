@@ -5,10 +5,31 @@ This repository is the operating procedure. Read `README.md`,
 `docs/runbooks/00-keyboard-only-bootstrap.md` before requesting physical actions.
 Use `docs/runbooks/` in order. Record each phase in the private run directory.
 
+## Start with the keyboard when Ethernet depends on firmware
+
+If the owner says the Shuttle is unreachable until they do the keyboard startup
+sequence, make that sequence the first operator step. Use the model and MAC
+they already supplied. Open [runbook 00](docs/runbooks/00-keyboard-only-bootstrap.md)
+immediately and give the applicable keyboard instructions before general intake,
+`./shuttle doctor`, or ISO preparation. Read the required hardware notes first.
+
+The owner needs the USB keyboard and the direct Ethernet cable connected. Watch
+the cable passively if it is already identified. The first PXE request can be
+observed with no server running. Wait for keyboard completion and Ethernet
+evidence before attempting a remote login or installer inspection. If the first
+PXE attempt timed out while the server was being prepared, bring up the verified
+boot services and use the single restart from runbook 00.
+
+Match keyboard instructions to the actual model and firmware. The recorded
+blind arrow-key sequence is for the XH510G2 reference layout and starting state.
+For an XH410G, use the model-specific firmware path in runbook 00. If the layout
+cannot be confirmed for blind navigation, get a temporary console before saving.
+
 ## Scope and defaults
 
-- Provision or recover an x86_64 Shuttle, especially XH510G/XH510G2, using an
-  Ubuntu workstation, a dedicated Ethernet cable and Ubuntu Server 24.04 LTS.
+- Provision or recover an x86_64 Shuttle such as an XH410G or XH510G/XH510G2,
+  using an Ubuntu workstation, a dedicated Ethernet cable and Ubuntu Server
+  24.04 LTS.
 - Preserve the workstation's Wi-Fi/default route and every unrelated disk,
   network profile, firewall rule, service and application.
 - The normal final account is `shuttle`. Generate a fresh random password for
@@ -26,8 +47,9 @@ Use `docs/runbooks/` in order. Record each phase in the private run directory.
 
 ## First actions
 
-1. Ask what already boots, what can be connected, and whether existing data must
-   survive. An existing reachable OS is a recovery task, not permission to wipe.
+1. If the owner needs the keyboard bootstrap, take the keyboard-first path
+   above. Otherwise establish what already boots, current connectivity and
+   whether existing data must survive. Recover a reachable existing OS.
 2. Read private `./shuttle status` if a run exists. Never regenerate credentials
    over an existing run or repeat an uncertain installation approval.
 3. Inspect workstation interfaces, routes, link state and DHCP traffic. Measure
