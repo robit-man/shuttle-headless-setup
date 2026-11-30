@@ -45,11 +45,14 @@ The reference firmware exposed:
 - UEFI IPv4 network boot and a suitable boot priority/one-time selection.
 - **F4**: Save & Exit in the referenced manual.
 
-F7, and on some models F11/Escape, are documented boot-menu keys. These are not
-evidence of the current menu contents or a portable arrow-key sequence. The
-prior notes record several unsuccessful F7/F11 trials, followed by real PXE
-traffic after LAN Boot ROM was enabled. They do not preserve a trustworthy
-universal blind navigation sequence, so none is invented here.
+F7, and on some models F11/Escape, are documented boot-menu keys. The original
+F7/F11 trials failed to produce network traffic. The conversation's successful
+keyboard-only sequence has now been recovered in
+[runbook 00](runbooks/00-keyboard-only-bootstrap.md): timed Delete, Right,
+Down/Enter navigation, `+`, F4/Enter, then a measured wait. It is tied to the
+reference layout and disabled LAN Boot ROM assumption, not a universal BIOS
+navigation sequence. That runbook also covers the server corrections and single
+Ctrl+Alt+Delete retry that brought up the live installer.
 
 Use a console if firmware state cannot be established safely. PXE is not a BMC:
 a cable and DHCP server cannot enable a disabled boot ROM on a blank machine.

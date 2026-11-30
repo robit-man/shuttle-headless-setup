@@ -35,8 +35,10 @@ Do not ask again for an action the user has already authorized.
 
 ## Reading sequence
 
-Read `HARDWARE.md`, then runbooks 01–05. Use runbook 06 only if adding a second
-drive. `TROUBLESHOOTING.md` gives bounded observations when a milestone fails.
+Read `HARDWARE.md` and runbook 00's keyboard-only bootstrap before requesting
+physical actions. Prepare discovery/services through 01–02 before executing
+the keyboard sequence, then continue with 03–05. Use runbook 06 only if adding
+a second drive. `TROUBLESHOOTING.md` gives bounded observations when a milestone fails.
 `SOURCES.md` links the official material and marks vendor-specific facts.
 
 ## Private state

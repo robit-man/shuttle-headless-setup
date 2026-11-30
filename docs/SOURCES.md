@@ -1,7 +1,8 @@
 # Sources and provenance
 
-The physical history is summarized from the operator's local installation notes
-and recorded checks dated October 16–20, 2026. Those private originals are not
+The physical history is summarized from the operator's local installation notes,
+the recovered keyboard/bootstrap conversation, and recorded checks dated
+October 16–20, 2026. Those private originals are not
 copied into this public repository. No moved/live machine was contacted for
 this publication task.
 

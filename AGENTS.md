@@ -1,7 +1,8 @@
 # Start here: a headless Shuttle, with no conversation memory
 
 This repository is the operating procedure. Read `README.md`,
-`docs/AGENT-START.md`, and `docs/HARDWARE.md` before requesting physical actions.
+`docs/AGENT-START.md`, `docs/HARDWARE.md`, and
+`docs/runbooks/00-keyboard-only-bootstrap.md` before requesting physical actions.
 Use `docs/runbooks/` in order. Record each phase in the private run directory.
 
 ## Scope and defaults
@@ -42,9 +43,11 @@ Use `docs/runbooks/` in order. Record each phase in the private run directory.
 - A PCIe-to-NVMe adapter exposed the second drive. Shut down and unplug before
   installation. Disk numbers swapped afterward: select by stripped serial and
   recorded UUID, never `/dev/nvme0n1` or model alone.
-- Do not invent a universal blind BIOS arrow-key sequence. Test one bounded
-  hypothesis at a time while observing packets. If PXE is disabled and its
-  firmware state cannot be established, request an appropriate console path.
+- Use runbook 00 for the original successful keyboard-only bootstrap and
+  observer dialogue. It is firmware/start-state specific; do not invent a
+  universal variant. Stop BIOS keys once PXE appears, correct server-side
+  issues, and use the documented single restart if the first attempt timed out.
+  If the required firmware state cannot be established, request a console path.
 
 ## Destructive boundary
 

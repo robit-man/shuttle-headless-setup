@@ -28,11 +28,12 @@ If no requests arrive, verify the link, interface and bounded capture first.
 Use `HARDWARE.md` for the actual firmware settings. A boot-menu key can request
 the menu; an unobserved Enter/arrow sequence does not prove which entry ran.
 
-The original F7/Enter, F7/Down/Enter and F11 trials produced no boot traffic.
-The successful condition was enabling LAN Boot ROM. Do not repeat those trials
-as a guaranteed recipe. If firmware must be changed and its state cannot be
-established, use a suitable temporary console instead of claiming Ethernet
-provides BIOS control.
+Follow [runbook 00](00-keyboard-only-bootstrap.md) for the recovered keyboard-only
+bootstrap. It preserves the exact successful Delete/arrow/`+`/F4 sequence, its
+firmware assumptions, failed F7/F11 attempts, observed PXE milestones and the
+subsequent Ctrl+Alt+Delete retry. Once packets appear, stop BIOS navigation and
+finish the server/SSH steps. If the firmware state/layout cannot be justified,
+use a suitable console instead of assuming Ethernet supplies BIOS control.
 
 ## Inspect the paused installer
 

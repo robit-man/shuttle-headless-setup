@@ -28,6 +28,9 @@ per-machine inputs, not defaults for another setup.
 On October 16, firmware emitted real UEFI PXE DHCP requests after LAN Boot ROM
 was enabled. The measured MAC corrected an earlier transcription error. Signed
 shim/network GRUB delivered the Ubuntu installer over the isolated cable.
+The [recovered conversation procedure](../runbooks/00-keyboard-only-bootstrap.md)
+now preserves the exact successful keyboard sequence and the subsequent
+server-correction/restart/SSH transition, with UTC timestamps.
 
 Ubuntu Server **24.04.5 LTS** was installed on the explicitly approved visible
 NVMe. Recorded ISO SHA-256:

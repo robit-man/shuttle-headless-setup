@@ -36,6 +36,14 @@ do not automatically modify your workstation or target.
 See [hardware and firmware](docs/HARDWARE.md), especially **F-series CPU video**
 and the **SATA-only underside M.2 socket** on the tested board.
 
+## Only a keyboard and Ethernet?
+
+Read the [recovered keyboard-only bootstrap](docs/runbooks/00-keyboard-only-bootstrap.md).
+It contains the exact successful Delete/arrow/`+`/F4 sequence, timing, firmware
+assumptions, unsuccessful F7/F11 attempts, the one Ctrl+Alt+Delete retry, and the
+packet/download/SSH milestones that made the box visible to the agent. Prepare
+the boot server first; stop firmware key presses once PXE traffic appears.
+
 ## Operator quick start
 
 Read the [agent startup procedure](docs/AGENT-START.md) first. These commands are
@@ -95,6 +103,7 @@ recovery possible without relying on agent memory.
 | --- | --- |
 | [Agent start](docs/AGENT-START.md) | Intake, phase/resume map, acceptance checklist |
 | [Hardware](docs/HARDWARE.md) | Video, slots, firmware, PCIe and boot evidence |
+| [00 — Keyboard-only bootstrap](docs/runbooks/00-keyboard-only-bootstrap.md) | Exact recovered key presses, observer dialogue, PXE-to-agent-SSH transition |
 | [01 — Discovery](docs/runbooks/01-discovery.md) | Determine what already boots; measure the MAC |
 | [02 — Provisioner](docs/runbooks/02-provisioner.md) | Downloads, signed boot chain, isolated network |
 | [03 — Boot and inspect](docs/runbooks/03-boot-and-inspect.md) | Capture milestones and pin live SSH |
