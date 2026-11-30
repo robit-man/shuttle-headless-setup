@@ -40,6 +40,19 @@ Ubuntu's SSD entry should be the intended boot/current entry. Do not copy the
 historical `0000`/boot-order values to another firmware. If modifying priority
 is necessary, inspect the exact current EFI entries first.
 
+## Install headless Relay access — required
+
+Complete [runbook 07](07-headless-relay.md) using the upstream
+[headless Debian/Ubuntu installer](https://github.com/robit-man/cloudflared-quick-tunnel-tray#headless-install-on-debian-or-ubuntu).
+Run it on the **installed Shuttle as its non-root account**, not on the
+workstation or live installer. It needs Internet access, not a desktop session.
+Verify the correct per-user Relay is ready and retain its actual generated key
+privately for the same final handoff as the system username/password.
+
+This may be completed on the direct link with forwarding or after the LAN move.
+In either case, it is required before declaring setup finished. The instructions
+and final template below apply even on the first setup run.
+
 ## Move to the regular LAN
 
 1. Shut down gracefully (`sudo systemctl poweroff`) and wait for power-off.
@@ -63,7 +76,9 @@ The reference topology had a Wi-Fi workstation and a wired switch-connected
 Shuttle; that is normal. Do not try to put the workstation's Internet back on
 the now-unused direct Ethernet cable. A router DHCP reservation can stabilize
 the address with the owner's authorization. Cross-site access needs an existing
-VPN/approved remote-access path; a private LAN IP is not globally routable.
+VPN/approved remote-access path; the required Relay supplies a separate TTY
+access path. A private LAN IP itself is not globally routable. Recheck Relay
+after the network move; preserve its existing key and identity.
 
 ## Stop exactly this run's provisioning resources
 
@@ -76,6 +91,8 @@ The script stops only its named DHCP/HTTP units, removes the three exact
 commented rules and deletes its own temporary NetworkManager profile. It does
 not flush firewalls, delete other profiles, reset routing, or restart unrelated
 containers. If startup failed halfway, the same marker and exact cleanup apply.
+Leave the **Shuttle's** SSH service, Relay broker and generated Relay identity
+intact. They are the owner's ongoing access, not temporary PXE resources.
 
 Review any firewall exceptions you added manually and remove exactly those.
 If IPv4 forwarding was changed from 0, restore that prior value only after
@@ -93,7 +110,7 @@ occurred; a password/login result from another address is not final evidence.
 ```
 
 This command refuses unverified or stale runs. Give its actual values privately
-to the user in this format:
+to the user, adding the actual Relay key saved in runbook 07, in this format:
 
 ```text
 Password login is enabled and tested.
@@ -101,11 +118,16 @@ SSH: ssh <actual-username>@<actual-LAN-IP>
 Username: <actual-username>
 Password: <fresh generated password from this run>
 Host fingerprint: <verified installed fingerprint>
+TTY: https://tty.pointblankllc.com/
+Relay key: <actual 64-character key produced on the Shuttle>
 ```
 
 Do not give only a workstation key path, a placeholder password, or an offer to
 enable password login later. Another machine must be able to use the account's
 password. Never put the resulting handoff in GitHub, public logs or screenshots.
+`./shuttle credentials` prints the system-login portion; the agent must append
+the independently produced Relay key. The command does not itself install or
+verify Relay, and its output alone is not the full setup-completion gate.
 
 After the owner has retained the password, retire only this run's temporary
 installer key and served seed, with PXE stopped. Preserve required private

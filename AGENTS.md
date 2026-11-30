@@ -13,7 +13,12 @@ Use `docs/runbooks/` in order. Record each phase in the private run directory.
   network profile, firewall rule, service and application.
 - The normal final account is `shuttle`. Generate a fresh random password for
   each run, enable password SSH for that account, verify it, and give the user
-  the **actual IP, username, password and SSH command** at the end.
+  the **actual IP, username, password, SSH command and generated Relay key** at
+  the end.
+- After OS installation, follow `docs/runbooks/07-headless-relay.md`. Run the
+  linked upstream **headless Debian/Ubuntu installer on the Shuttle as its
+  non-root account**. Verify Relay readiness and retain the actual produced key
+  privately. This is required; a desktop session/tray panel is not needed.
 - Do not assume the example MAC, interface names, disk serial, IP, firmware
   revision, device numbering or an old password belongs to this machine.
 - The recorded installation succeeded on physical hardware. The generalized
@@ -65,9 +70,11 @@ SSH response after approval is an unknown outcome: inspect; do not replay.
 
 ## Access, privacy and completion
 
-- Private keys, passwords, hashes, raw inventory, installer seeds and machine
-  reports stay under ignored `.state/` (700; secret files 600). Never commit or
-  post them in an issue, PR, screenshot or public CI log.
+- In this checkout, private keys, passwords, Relay keys/status, hashes, raw
+  inventory, installer seeds and machine reports stay under ignored `.state/`
+  (700; secret files 600). On the Shuttle, preserve upstream's private Relay
+  identity and the private owner handoff directory in runbook 07. Never commit
+  or post these secrets in an issue, PR, screenshot or public CI log.
 - Use the per-run installer key only for the paused live environment. Do not
   export the workstation's general SSH key to another machine.
 - Pin installer and installed host keys separately. A first-boot regeneration
@@ -75,11 +82,16 @@ SSH response after approval is an unknown outcome: inspect; do not replay.
 - Read `docs/runbooks/05-first-login-and-handoff.md`. Test password-only SSH
   with key authentication disabled, verify the expected system disk and
   machine ID, user write/fsync/read access, SSD boot and system health.
+- Complete the required headless Relay install before the final handoff. Use
+  upstream's canonical instructions, check the correct per-user Relay is ready,
+  and do not replace its real key with a placeholder or a workstation SSH key.
 - Stop the exact PXE services and remove only this run's NAT/profile changes.
   Never reset UFW/iptables or disconnect Wi-Fi as a cleanup shortcut.
 - Only after successful verification run `./shuttle credentials`. Finish with
-  an actual private user handoff, not a key path on the workstation or an offer
-  to enable login later. If a check fails, state it clearly and continue repair.
+  an actual private user handoff containing those system credentials **and the
+  Relay key produced on the Shuttle**, plus the TTY URL. Keep Relay running;
+  cleanup applies to the temporary provisioner. If a check fails, state it
+  clearly and continue repair. Do not cycle Relay just to recover its key.
 - Keep brief progress updates during work. Report measured facts and remaining
   uncertainty; do not quote a transfer ETA before measuring the current stage.
 

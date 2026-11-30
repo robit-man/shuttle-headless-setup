@@ -47,11 +47,16 @@ The operator/agent must record the actual observations in private state:
 | Login | Password-only SSH and password sudo from a separate client session |
 | Storage | Correct mount and operator write/fsync/read |
 | LAN handoff | Measured current address, same installed key/machine ID |
+| Required Relay setup | Upstream headless install on the Shuttle, expected non-root owner, ready Relay, actual key retained privately |
 | Cleanup | Owned services/rules/profile gone; original Internet route healthy |
 
 `./shuttle credentials` enforces a recent successful verification. The final
 boot-order and post-cleanup reboot observations remain an operator gate in the
 runbook; do not substitute a green software test for that physical check.
+The required headless Relay install/readiness and inclusion of its produced key
+are also agent/runbook completion gates. The base CLI does not automate those
+steps. No new physical Relay install or end-to-end Relay login is claimed by
+this package's tests.
 
 ## Bounds
 

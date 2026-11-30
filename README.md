@@ -1,14 +1,16 @@
 # Headless Shuttle setup
 
-Install Ubuntu Server on a Shuttle using Ethernet, then give its owner a working
-SSH username and password. This package preserves the procedures and hardware
+Install Ubuntu Server on a Shuttle using Ethernet, add the required headless
+Relay access, then give its owner the SSH username/password and produced Relay
+key. This package preserves the procedures and hardware
 lessons from a successful XH510G2 setup, so a new operator or coding agent can
 start without conversation history.
 
 The kit supplies private per-run state, authenticated Ubuntu downloads,
 UEFI/legacy inspection boot files, isolated-network scripts, a paused installer,
 serial-pinned disk approval, first-login verification and a credential handoff.
-Application deployment is outside its scope.
+Post-install setup includes the upstream headless Relay installer; unrelated
+application deployments are outside its scope.
 
 ## Start with an agent
 
@@ -84,11 +86,15 @@ Pin its observed key separately, verify the new account, and print the handoff:
 ./shuttle scan --host 192.168.77.2
 ./shuttle trust --kind installed --host 192.168.77.2 --fingerprint SHA256:ACTUAL_INSTALLED_FINGERPRINT
 ./shuttle verify --host 192.168.77.2
+# Required: follow runbook 07 on the installed Shuttle and retain its Relay key.
 ./shuttle credentials
 ```
 
 The final command displays the **actual host, username, fresh password, SSH
-command, machine ID and host fingerprint**, only after verification succeeds.
+command, machine ID and host fingerprint**, only after system verification succeeds.
+The agent must also complete the [required headless Relay install](docs/runbooks/07-headless-relay.md)
+and include its **actual generated Relay key** and TTY URL in the same owner
+handoff. The system-credential command does not install or verify Relay itself.
 Passwords are generated locally for each run; this repository contains none.
 Use runbook 05 to move to the normal LAN, verify its new DHCP address, stop PXE
 and deliver the final LAN credentials to the owner.
@@ -110,6 +116,7 @@ recovery possible without relying on agent memory.
 | [04 — Install](docs/runbooks/04-install.md) | Approved serial, exact udev ID, paused autoinstall |
 | [05 — Login and handoff](docs/runbooks/05-first-login-and-handoff.md) | Password SSH, LAN migration, cleanup, final response |
 | [06 — Second SSD](docs/runbooks/06-secondary-nvme.md) | Adapter installation, blank-disk guards, UUID mounts |
+| [07 — Required headless Relay](docs/runbooks/07-headless-relay.md) | Upstream Debian/Ubuntu headless install, ready Relay and key handoff |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Symptom → observation → bounded next action |
 | [Historical success](docs/evidence/HISTORICAL-SUCCESS.md) | What was actually verified on the original hardware |
 | [Verification](docs/VERIFICATION.md) | Packaged-tool tests and limits of available evidence |

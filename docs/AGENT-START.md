@@ -31,14 +31,16 @@ Do not ask again for an action the user has already authorized.
 | Installation requested | Target installer logs | Wait for SSD boot | Never replay uncertain approval |
 | SSD boots | New key, expected disk/MAC | Pin installed key; verify | Password-only login must work |
 | Verified | Health and storage results | Move to LAN, verify again, clean up | Current LAN IP is measured |
-| Finished | Fresh verification | `./shuttle credentials`; private final response | Give usable credentials |
+| Post-install Relay | Runbook 07; upstream headless installer | Install on Shuttle; verify per-user Relay/key | No desktop required; keep its identity private |
+| Finished | Fresh system verification and ready Relay | `./shuttle credentials` plus actual Relay key; private final response | Give both access methods |
 
 ## Reading sequence
 
 Read `HARDWARE.md` and runbook 00's keyboard-only bootstrap before requesting
 physical actions. Prepare discovery/services through 01–02 before executing
-the keyboard sequence, then continue with 03–05. Use runbook 06 only if adding
-a second drive. `TROUBLESHOOTING.md` gives bounded observations when a milestone fails.
+the keyboard sequence, then continue with 03–05 and the required headless Relay
+procedure in 07. Use runbook 06 only if adding a second drive.
+`TROUBLESHOOTING.md` gives bounded observations when a milestone fails.
 `SOURCES.md` links the official material and marks vendor-specific facts.
 
 ## Private state
@@ -52,8 +54,9 @@ whether it changes target identity or merely a destination IP. Identity changes
 need a distinct run directory; do not bypass the digest guard. LAN migration
 uses `--host NEW_IP` and keeps the existing machine/host-key identity.
 
-No private state belongs in GitHub. Handoff the password privately to the owner,
-who should retain it in their password manager before retiring local copies.
+No private state belongs in GitHub. Handoff the password and produced Relay key
+privately to the owner, who should retain them in their password manager before
+retiring temporary handoff copies. Preserve the Shuttle's persistent Relay identity.
 
 ## Completion checklist
 
@@ -65,8 +68,10 @@ who should retain it in their password manager before retiring local copies.
   and resolved rather than hidden.
 - The normal-LAN DHCP address and installed host key are verified after moving.
 - Only owned PXE/NAT/profile changes are removed; Wi-Fi still supplies Internet.
-- The user receives actual `ssh USER@IP`, username and fresh password, plus the
-  verified host fingerprint and any relevant remaining limitation.
+- The upstream headless package is installed on the Shuttle, its per-user Relay
+  is ready, and the actual produced Relay key is retained privately.
+- The user receives actual `ssh USER@IP`, username, fresh password, verified
+  fingerprint, TTY URL and **Relay key** together, including on the first run.
 
-The package does not provision application services. Do not extend setup into
-an unrelated deployment or copy production data as an undocumented side task.
+Scope covers OS setup and this required remote-access service. Do not extend
+it into unrelated application deployments or production-data copies.
