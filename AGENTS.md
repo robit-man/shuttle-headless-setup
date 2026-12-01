@@ -42,8 +42,8 @@ cannot be confirmed for blind navigation, get a temporary console before saving.
   privately. This is required; a desktop session/tray panel is not needed.
 - Do not assume the example MAC, interface names, disk serial, IP, firmware
   revision, device numbering or an old password belongs to this machine.
-- The recorded installation succeeded on physical hardware. The generalized
-  tools were validated without access to that box; see `docs/VERIFICATION.md`.
+- The [verification record](docs/VERIFICATION.md) covers physical XH510G2
+  and XH410G runs and the checks performed by the package tests.
 
 ## First actions
 
@@ -103,11 +103,13 @@ SSH response after approval is an unknown outcome: inspect; do not replay.
   is expected history, not permission to silently accept an arbitrary new key.
 - Read `docs/runbooks/05-first-login-and-handoff.md`. Test password-only SSH
   with key authentication disabled, verify the expected system disk and
-  machine ID, user write/fsync/read access, SSD boot and system health.
+  machine ID, and check SSD boot and system health. Report available storage
+  and test write/fsync/read access in the installed account's home directory.
 - Complete the required headless Relay install before the final handoff. Use
   upstream's canonical instructions, check the correct per-user Relay is ready,
   and do not replace its real key with a placeholder or a workstation SSH key.
-- Stop the exact PXE services and remove only this run's NAT/profile changes.
+- Stop the exact PXE services and remove only this run's NAT rules, profile
+  and carrier configuration.
   Never reset UFW/iptables or disconnect Wi-Fi as a cleanup shortcut.
 - Only after successful verification run `./shuttle credentials`. Finish with
   an actual private user handoff containing those system credentials **and the

@@ -9,7 +9,7 @@ import re
 import shlex
 import subprocess
 
-from .core import require, select_disk, write_private
+from .core import EFI_SIZE_GIB, require, select_disk, write_private
 from .render import cloud_config, final_install
 
 
@@ -82,20 +82,20 @@ def plan(run, serial, allow_existing=False):
     age = (datetime.now(timezone.utc) - datetime.fromisoformat(report["received_at"])).total_seconds()
     require(0 <= age <= 3600, "Inventory is stale; run inspect against the pinned live installer")
     require(run.config["target_mac"] in report["macs"], "MAC mismatch")
-    disk = select_disk(report, serial, run.config["root_gib"], allow_existing)
+    disk = select_disk(report, serial, allow_existing=allow_existing)
     return report, disk
 
 
 def approve(run, serial, execute=False, erase_serial=None, allow_existing=False):
     report, disk = plan(run, serial, allow_existing)
-    result = {"disk": disk, "layout": {"efi_gib": 1, "root_gib": run.config["root_gib"], "data": "remaining space at /srv/data"}, "execute": execute}
+    result = {"disk": disk, "layout": {"efi_gib": EFI_SIZE_GIB, "root": "remaining disk space", "swap": "Ubuntu installer default"}, "execute": execute}
     if not execute:
         return result
     require(erase_serial == serial, "--erase-serial must repeat the exact approved short serial")
     require(not run.data.get("approval_sent"), "Approval was already sent or its result is uncertain; inspect before any retry")
     fresh = inspect(run)
     require(fresh["boot_id"] == report["boot_id"], "Installer rebooted; review a fresh plan")
-    current = select_disk(fresh, serial, run.config["root_gib"], allow_existing)
+    current = select_disk(fresh, serial, allow_existing=allow_existing)
     require(current == disk, "Disk inventory changed since the plan; review it again")
     config = cloud_config(final_install(run.config, run.secret("password.hash"), disk))
     approval = {
@@ -186,25 +186,27 @@ def walk(xs):
   yield from walk(x.get('children',[]))
 assert any(x['type']=='disk' and (x.get('serial') or '').strip()==ROOT_SERIAL for x in walk(ancestors))
 assert out(['findmnt','-n','-o','FSTYPE','/'])=='ext4'
-data=pathlib.Path('/srv/data');assert os.path.ismount(data)
-assert data.stat().st_uid==account.pw_uid
+home=pathlib.Path(account.pw_dir)
+assert home.is_dir() and home.stat().st_uid==account.pw_uid,'Operator home directory is missing or has the wrong owner'
 child=os.fork()
 if child==0:
  try:
   os.setgroups([]);os.setgid(account.pw_gid);os.setuid(account.pw_uid)
-  fd,name=tempfile.mkstemp(prefix='shuttle-check-',dir=data)
+  fd,name=tempfile.mkstemp(prefix='shuttle-check-',dir=home)
   try:
    os.write(fd,b'shuttle-storage-verification');os.fsync(fd);os.close(fd)
    assert pathlib.Path(name).read_bytes()==b'shuttle-storage-verification'
   finally:pathlib.Path(name).unlink(missing_ok=True)
   os._exit(0)
  except BaseException:os._exit(1)
-assert os.waitpid(child,0)[1]==0,'Data write/fsync/read failed as the operator account'
+assert os.waitpid(child,0)[1]==0,'Home directory write/fsync/read failed as the operator account'
 settings=dict(x.split(' ',1) for x in out(['/usr/sbin/sshd','-T','-C',f'user={OPERATOR},host=shuttle,addr=127.0.0.1']).splitlines())
 assert settings['passwordauthentication']=='yes'
 failed=json.loads(out(['systemctl','--failed','--no-legend','--output=json']))
 assert not failed, 'Failed systemd units require review before handoff'
-print(json.dumps({'machine_id':pathlib.Path('/etc/machine-id').read_text().strip(),'root_serial':ROOT_SERIAL,'data_available_bytes':os.statvfs(data).f_bavail*os.statvfs(data).f_frsize,'uefi':True,'root_source':source,'password_login':True,'failed_units':0,'os':release.get('PRETTY_NAME'),'hostname':out(['hostname']),'kernel':out(['uname','-r'])}))
+root_space=os.statvfs('/')
+home_space=os.statvfs(home)
+print(json.dumps({'machine_id':pathlib.Path('/etc/machine-id').read_text().strip(),'root_serial':ROOT_SERIAL,'root_total_bytes':root_space.f_blocks*root_space.f_frsize,'root_available_bytes':root_space.f_bavail*root_space.f_frsize,'home_available_bytes':home_space.f_bavail*home_space.f_frsize,'uefi':True,'root_source':source,'password_login':True,'failed_units':0,'os':release.get('PRETTY_NAME'),'hostname':out(['hostname']),'kernel':out(['uname','-r'])}))
 """
 
 

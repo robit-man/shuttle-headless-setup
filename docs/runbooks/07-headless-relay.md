@@ -44,6 +44,50 @@ Do not mix an existing source (`setup.sh`) installation with the Debian package
 without following upstream's migration instructions. Preserve existing Relay
 identity/state. On a fresh setup, use the headless package path above.
 
+### Recover an optional tray restart failure
+
+On Ubuntu 24.04, the tested package version 2.8.1 reached its `postinst` and
+failed with `Failed to try-restart cloudflared-quick-tunnel-indicator.service`
+and `Unit ... not found`. Ubuntu's `deb-systemd-invoke` sent the tray restart
+to the system manager, while the tray is a user unit. The system broker had
+already started. Check that the failing unit and action match before using
+this recovery. Leave any existing `/usr/sbin/policy-rc.d` in place and inspect
+it with its owner before attempting a policy change.
+
+On the Shuttle, configure the unpacked package with a temporary rule that
+skips only the optional tray restart:
+
+```bash
+sudo sh <<'SH'
+set -eu
+policy=/usr/sbin/policy-rc.d
+test ! -e "$policy" && test ! -L "$policy" || exit 1
+temporary=$(mktemp /usr/sbin/.shuttle-relay-policy.XXXXXX)
+cleanup() {
+    if [ "$policy" -ef "$temporary" ]; then unlink "$policy"; fi
+    unlink "$temporary"
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+cat > "$temporary" <<'POLICY'
+#!/bin/sh
+if [ "${1:-}" = cloudflared-quick-tunnel-indicator.service ] && [ "${2:-}" = try-restart ]; then
+    exit 101
+fi
+exit 0
+POLICY
+chmod 0755 "$temporary"
+ln "$temporary" "$policy"
+dpkg --configure cloudflared-quick-tunnel-tray
+SH
+```
+
+Check `dpkg-query -W cloudflared-quick-tunnel-tray` and `dpkg --audit`. Confirm
+the temporary policy was removed. Run the canonical headless installer again
+as its non-root owner to enable the update timer and obtain the actual Relay key.
+
 ## Verify and retain the actual key
 
 After installation, these commands run **as the Shuttle user**, without sudo:
@@ -79,24 +123,25 @@ retrieve the first-run key**: cycling deliberately rotates it and invalidates
 the previous handoff. The raw status file also contains secret connection
 material; keep it private alongside the key.
 
-Check the returned `relay_settings` and upstream's startup/update behavior.
-Fresh headless installs enable the update timer and default Relay startup/
-restart preferences. Respect an existing owner's deliberate settings when
-recovering a reused OS. A graphical indicator being absent on this headless
-machine is not a failure of the system broker or per-user Relay.
+Check the returned `relay_settings.start_at_boot` and `restart_after_update`
+settings and use `systemctl is-enabled` to verify that SSH, the broker and the
+update timer will start on future boots. Respect an existing owner's deliberate
+settings when recovering a reused OS.
 
 Where a client is available, open [TTY](https://tty.pointblankllc.com/), paste the
 actual Relay key, and verify login with the installed SSH username/password.
-Record whether that end-to-end client check was performed. Do not equate a
-local service status check with an independently tested browser connection.
+Compare the browser's presented SSH fingerprint with the installed pin when
+shown. Record whether the end-to-end client check was performed.
 
 ## Keep access through network moves and cleanup
 
 Upstream's Relay uses outbound HTTPS WebSocket on TCP 443. It does not require
 opening inbound router ports or retaining the workstation's PXE server. With
-the same Unix account and private Relay state, the key survives network moves
-and reboots. After moving the Shuttle to its final LAN, recheck the service and
-per-user Relay status. Do not generate a replacement identity unnecessarily.
+the same Ubuntu installation, Unix account and private Relay state, the key
+survives network moves and reboots. After moving the Shuttle to its final LAN,
+compare the ready Relay key with the retained key and verify password SSH at
+the router-assigned address. Run the browser login check after the move when
+possible.
 
 Stop only the workstation's provisioning services/rules during setup cleanup.
 Leave the Shuttle's SSH service, broker and Relay running for the owner. Never
@@ -119,6 +164,5 @@ The Relay key is not an SSH private key or a substitute for the system password.
 The owner pastes it into TTY, then signs in using the same SSH account. Share
 the complete handoff privately, including on the first successful setup run.
 
-This is a new post-install requirement, based on the upstream headless procedure
-reviewed for this package. It is not a claim that Relay was installed during
-the historical October hardware run or tested on the now-relocated Shuttle.
+The [verification record](../VERIFICATION.md) describes the physical XH410G
+Relay installation, reboot, LAN move, and browser login.

@@ -7,7 +7,7 @@ import pwd
 import shlex
 import sys
 
-from .core import write_private
+from .core import EFI_SIZE_GIB, write_private
 
 
 def cloud_config(data):
@@ -36,8 +36,6 @@ def base_install(config, password_hash):
         "network": {"version": 2, "ethernets": {"shuttle": {"match": {"macaddress": config["target_mac"]}, "dhcp4": True, "dhcp6": False}}},
         "late-commands": [
             ["curtin", "in-target", "--target=/target", "--", "sh", "-ec", ssh_command],
-            ["curtin", "in-target", "--target=/target", "--", "chown", f"{username}:{username}", "/srv/data"],
-            ["sh", "-ec", 'd=$(findmnt -n -o SOURCE /target/srv/data); test -b "$d"; tune2fs -m 0 "$d"'],
         ],
         "shutdown": "reboot",
     }
@@ -46,18 +44,14 @@ def base_install(config, password_hash):
 def final_install(config, password_hash, disk):
     data = base_install(config, password_hash)
     data["storage"] = {
-        "swap": {"size": "4G"},
         "config": [
             {"id": "system", "type": "disk", "ptable": "gpt", "match": {"serial": disk["udev_serial"]}, "wipe": "superblock-recursive", "preserve": False, "grub_device": False},
-            {"id": "efi", "type": "partition", "device": "system", "number": 1, "size": "1G", "flag": "boot", "grub_device": True, "preserve": False},
-            {"id": "root", "type": "partition", "device": "system", "number": 2, "size": f"{config['root_gib']}G", "preserve": False},
-            {"id": "data", "type": "partition", "device": "system", "number": 3, "size": -1, "preserve": False},
+            {"id": "efi", "type": "partition", "device": "system", "number": 1, "size": f"{EFI_SIZE_GIB}G", "flag": "boot", "grub_device": True, "preserve": False},
+            {"id": "root", "type": "partition", "device": "system", "number": 2, "size": -1, "preserve": False},
             {"id": "efi-fs", "type": "format", "volume": "efi", "fstype": "fat32", "preserve": False},
             {"id": "root-fs", "type": "format", "volume": "root", "fstype": "ext4", "label": "shuttle-root", "preserve": False},
-            {"id": "data-fs", "type": "format", "volume": "data", "fstype": "ext4", "label": "shuttle-data", "preserve": False},
             {"id": "root-mount", "type": "mount", "device": "root-fs", "path": "/"},
             {"id": "efi-mount", "type": "mount", "device": "efi-fs", "path": "/boot/efi"},
-            {"id": "data-mount", "type": "mount", "device": "data-fs", "path": "/srv/data"},
         ],
     }
     return data
@@ -144,7 +138,9 @@ def render(run):
     # iPXE and GRUB have different semicolon parsing; never share their escaping.
     write_private(root / "http/boot.ipxe", f"#!ipxe\ndhcp\nkernel {url}/ubuntu/vmlinuz initrd=initrd {args}\ninitrd {url}/ubuntu/initrd\nboot\n")
     grub = f"set timeout=3\nset default=0\nmenuentry 'Shuttle inspection (disk writes paused)' {{\n linux (http,{c['server_ip']}:{c['http_port']})/ubuntu/vmlinuz ip=dhcp cloud-config-url=/dev/null autoinstall url={url}/ubuntu/{c['iso_filename']} 'ds=nocloud-net;s={seed}' ---\n initrd (http,{c['server_ip']}:{c['http_port']})/ubuntu/initrd\n}}\n"
-    write_private(root / "tftp/grub/grub.cfg", grub)
+    grub_config = root / "tftp/grub/grub.cfg"
+    write_private(grub_config, grub)
+    grub_config.chmod(0o644)  # root-run dnsmasq requires other-read on served files
     interface, server, target = c["pxe_interface"], c["server_ip"], c["target_ip"]
     # Known-client-only DHCP. This is still an authority: direct cable only.
     dnsmasq = f"""port=0
@@ -183,11 +179,13 @@ def render_network(run):
     operator = pwd.getpwuid(root.stat().st_uid).pw_name
     repo = Path(__file__).resolve().parent.parent
     common = f"root={q(str(root))}\npxe={q(c['pxe_interface'])}\nuplink={q(c['uplink_interface'])}\ntarget={q(c['target_ip'] + '/32')}\nowned={q(prefix)}\n"
+    carrier_config = 'carrier_config="/run/NetworkManager/conf.d/90-$owned-carrier.conf"'
     before = "\n".join(
         [
             "#!/bin/bash",
             "set -euo pipefail",
             common,
+            carrier_config,
             f"cd -- {q(str(repo))}",
             'test "${1:-}" = --isolated-link-confirmed || { echo "Review the runbook and confirm a direct cable, then pass --isolated-link-confirmed" >&2; exit 2; }',
             f'{q(sys.executable)} -m shuttle_setup --config {q(str(root / "site.json"))} --state "$root" doctor',
@@ -196,8 +194,17 @@ def render_network(run):
             'test "$(cat /proc/sys/net/ipv4/ip_forward)" = 1 || { echo "Review existing routing; explicitly enable IPv4 forwarding before this script" >&2; exit 1; }',
             'test ! -f "$root/network-started" || { echo "This run already owns network state; use network-down.sh first" >&2; exit 1; }',
             'if nmcli connection show "$owned" >/dev/null 2>&1; then echo "Connection name already exists; refusing to adopt it" >&2; exit 1; fi',
+            'if [[ -e "$carrier_config" || -L "$carrier_config" ]]; then echo "Carrier configuration already exists; refusing to adopt it" >&2; exit 1; fi',
             'ip -4 route show default > "$root/reports/default-route-before.txt"',
-            'touch "$root/network-started"',
+            '(set -o noclobber; : > "$root/network-started")',
+            "sudo mkdir -p -- /run/NetworkManager/conf.d",
+            'sudo bash -eus -- "$carrier_config" "$root/carrier.conf" <<\'CARRIER\'',
+            'staged=$(mktemp "$1.XXXXXX")',
+            "trap 'unlink \"$staged\"' EXIT",
+            'install -m 0644 -- "$2" "$staged"',
+            'ln -T -- "$staged" "$1"',
+            "CARRIER",
+            "sudo nmcli general reload conf",
             f'sudo nmcli connection add type ethernet ifname "$pxe" con-name "$owned" connection.autoconnect no ipv4.method manual ipv4.addresses {q(c["server_ip"] + "/" + c["subnet"].split("/")[1])} ipv4.never-default yes ipv6.method disabled',
             'sudo nmcli --wait 20 connection up "$owned" ifname "$pxe"',
             'ip -4 route show default > "$root/reports/default-route-after.txt"',
@@ -219,6 +226,7 @@ def render_network(run):
             "#!/bin/bash",
             "set -euo pipefail",
             common,
+            carrier_config,
             'test -f "$root/network-started" || { echo "This run does not own any started network resources"; exit 0; }',
             'for suffix in dhcp http; do if sudo systemctl is-active --quiet "$owned-$suffix.service"; then sudo systemctl stop "$owned-$suffix.service"; fi; done',
             'rule() { local table=$1 chain=$2; shift 2; if sudo iptables -w 5 -t "$table" -C "$chain" "$@" 2>/dev/null; then sudo iptables -w 5 -t "$table" -D "$chain" "$@"; fi; }',
@@ -226,11 +234,17 @@ def render_network(run):
             'rule filter FORWARD -i "$uplink" -o "$pxe" -d "$target" -m conntrack --ctstate ESTABLISHED,RELATED -m comment --comment "$owned" -j ACCEPT',
             'rule nat POSTROUTING -s "$target" -o "$uplink" -m comment --comment "$owned" -j MASQUERADE',
             'if nmcli connection show "$owned" >/dev/null 2>&1; then sudo nmcli connection delete "$owned"; fi',
+            'if [[ -e "$carrier_config" || -L "$carrier_config" ]]; then',
+            '    test ! -L "$carrier_config" && sudo cmp -s "$root/carrier.conf" "$carrier_config" || { echo "The carrier configuration differs; inspect it before removal" >&2; exit 1; }',
+            '    sudo unlink "$carrier_config"',
+            "fi",
+            "sudo nmcli general reload conf",
             'rm -- "$root/network-started"',
-            'echo "Removed this run\047s services, profile and exact NAT rules. Review previous IPv4 forwarding/profile settings manually."',
+            'echo "Removed this run\047s services, profile, carrier configuration and exact NAT rules. Review previous IPv4 forwarding settings manually."',
             "",
         ]
     )
     write_private(root / "site.json", json.dumps(c, indent=2) + "\n")
+    write_private(root / "carrier.conf", f"[device-{prefix}]\nmatch-device=interface-name:{c['pxe_interface']}\nignore-carrier=yes\n")
     write_private(root / "network-up.sh", before)
     write_private(root / "network-down.sh", after)

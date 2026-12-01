@@ -123,8 +123,9 @@ recovery possible without relying on agent memory.
 
 ## Defaults and boundaries
 
-The default install uses UEFI/GPT, 1 GiB EFI, 128 GiB root, remaining disk space
-at `/srv/data`, and 4 GiB swap. Only the approved disk is selected. A legacy
+The installer inventories the available disks before you approve one. The
+approved disk uses UEFI/GPT with 1 GiB for EFI and the remaining space for the
+ext4 root filesystem. The Ubuntu installer sizes any swap file. A legacy
 iPXE path can reach inspection, but disk installation refuses non-UEFI boot.
 
 Full DHCP authority runs only on an isolated cable. Never start the generated
@@ -132,9 +133,9 @@ DHCP service on the normal router/switch LAN. No broad firewall reset, default
 route replacement, firmware update, or automatic formatting of a second disk is
 part of the default procedure.
 
-The original physical setup succeeded in October 2026. This public package was
-assembled from those notes after the box moved elsewhere. Its generated files
-and failure handling are tested locally and in CI; a new end-to-end physical
-installation of this generalized package has not been claimed.
+The original XH510G2 setup succeeded in October 2026. A later XH410G run
+verified UEFI PXE, SSD installation, password SSH, and Relay after reboot and
+a LAN move. [Verification](docs/VERIFICATION.md) records the manual fixes used
+during that run and the automated checks for the later script changes.
 
 [MIT license](LICENSE) · [Contributing](CONTRIBUTING.md) · [Sources](docs/SOURCES.md)

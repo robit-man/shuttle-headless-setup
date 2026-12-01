@@ -19,9 +19,10 @@ Never disable strict host checking or replace the pin silently.
 
 Verification uses the generated password with **public-key authentication
 disabled**, then password sudo. It checks the expected MAC and system-disk
-serial behind `/`, UEFI/ext4 disk boot, machine ID, `/srv/data` ownership and a
-write/fsync/read as the account, effective password SSH and failed systemd units.
-It writes private `reports/verification.json`. It does not print the password.
+serial behind `/`, UEFI/ext4 disk boot, machine ID, home directory ownership,
+a write/fsync/read as the account, effective password SSH and failed systemd
+units. It records root filesystem capacity and the available space at `/` and
+the account's home in private `reports/verification.json`.
 
 Also inspect the actual boot entry and storage/network details:
 
@@ -29,8 +30,10 @@ Also inspect the actual boot entry and storage/network details:
 # Log in using the new account and password:
 ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password USER@DIRECT_IP
 sudo efibootmgr -v
-findmnt / /boot/efi /srv/data
+findmnt /
+findmnt /boot/efi
 lsblk -f
+df -h / "$HOME"
 ip -br -4 address
 ip -4 route
 sudo systemctl --failed
@@ -88,9 +91,10 @@ ip -4 route get 1.1.1.1
 ```
 
 The script stops only its named DHCP/HTTP units, removes the three exact
-commented rules and deletes its own temporary NetworkManager profile. It does
-not flush firewalls, delete other profiles, reset routing, or restart unrelated
-containers. If startup failed halfway, the same marker and exact cleanup apply.
+commented rules, and deletes its temporary NetworkManager profile and carrier
+configuration. It does not flush firewalls, delete other profiles, reset routing,
+or restart unrelated containers. If startup failed halfway, the same marker and
+exact cleanup apply.
 Leave the **Shuttle's** SSH service, Relay broker and generated Relay identity
 intact. They are the owner's ongoing access, not temporary PXE resources.
 

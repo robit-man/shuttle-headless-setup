@@ -7,9 +7,12 @@ as a software milestone.
 | Symptom | Inspect | Bounded next action |
 | --- | --- | --- |
 | No motherboard video | Exact CPU suffix and graphics capability | F-series requires a suitable graphics path; another board port will not add a GPU |
+| USB Ethernet device missing after plug-in | `lsusb`, kernel log, `ip -br link` | Try a different rear data port on the workstation after enumeration error `-71`; confirm the interface and carrier |
 | Link LEDs but no DHCP | NIC carrier/RX counters, bounded `tcpdump`, correct cable | Validate capture/server, then firmware LAN Boot ROM; no blind repeated reboot loop |
+| DHCP packet received on interface which has no address | Dedicated NIC address and NetworkManager carrier state | Reactivate the run's exact profile and confirm it retains its static address across a link reset before retrying |
 | DHCP ignored | On-wire MAC vs configured MAC | Correct the measured MAC and re-render before the next boot |
 | UEFI requests wrong filename | DHCP option 93, server logs | Match architectures 7/9 and return signed shim, not legacy iPXE |
+| TFTP Access Violation for boot files | File modes and TFTP server log | Root-run dnsmasq needs other-read on the exact served boot files |
 | shim loads but GRUB not found | TFTP filenames/requests and file bytes | Keep signed network GRUB as adjacent `grubx64.efi`; check `grub/grub.cfg` |
 | Secure Boot rejects loader | Signed package provenance, current firmware/SBAT behavior | Use appropriate updated distribution-signed loaders; do not disable trust checks blindly |
 | Legacy chainloading repeats | iPXE option 175/user class and boot filename | Return HTTP `boot.ipxe` to iPXE clients, loader only to firmware |
@@ -49,6 +52,14 @@ remove it only if it is this run's failed download, and retry. If extraction
 stopped after creating one of `http/ubuntu/vmlinuz` or `initrd`, validate the ISO
 first, then remove only those exact generated extraction outputs and rerun
 `fetch`. Do not delete the private password, run state or unrelated ISO caches.
+
+On a run prepared with earlier tools, stop the provisioner and re-render to
+pick up the current startup scripts. For a TFTP `Permission denied` on an
+already verified boot asset, set mode 644 on the exact served files
+`tftp/shimx64.efi`, `tftp/grubx64.efi`, and `tftp/grub/grub.cfg` under the
+private run directory. Apply the same mode to `tftp/undionly.kpxe` if present.
+Verify the file bytes over TFTP after restart. Keep the run tree at mode 700
+and secret files at mode 600.
 
 ## Stop conditions
 

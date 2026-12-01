@@ -23,11 +23,14 @@ class RenderTests(RunTest):
     def test_grub_and_ipxe_have_their_own_datasource_quoting(self):
         render(self.run)
         ipxe = (self.run.root / "http/boot.ipxe").read_text()
-        grub = (self.run.root / "tftp/grub/grub.cfg").read_text()
+        grub_config = self.run.root / "tftp/grub/grub.cfg"
+        grub = grub_config.read_text()
         self.assertIn(" ds=nocloud-net;s=http", ipxe)
         self.assertNotIn("nocloud-net\\;", ipxe)
         self.assertIn("'ds=nocloud-net;s=http", grub)
         self.assertIn("/seed/02-11-22-33-44-55/'", grub)
+        self.assertEqual(grub_config.stat().st_mode & 0o777, 0o644)
+        self.assertEqual((self.run.root / "tftp").stat().st_mode & 0o777, 0o700)
 
     def test_generated_shell_and_dnsmasq_syntax(self):
         render(self.run)
@@ -43,8 +46,15 @@ class RenderTests(RunTest):
         down = (self.run.root / "network-down.sh").read_text()
         self.assertIn("--isolated-link-confirmed", up)
         self.assertIn("ipv4.never-default yes", up)
+        carrier = (self.run.root / "carrier.conf").read_text().splitlines()
+        self.assertEqual(carrier[1:], [f"match-device=interface-name:{self.config['pxe_interface']}", "ignore-carrier=yes"])
+        self.assertIn('ln -T -- "$staged" "$1"', up)
+        self.assertLess(up.index("sudo nmcli general reload conf"), up.index("sudo nmcli --wait 20 connection up"))
         self.assertIn('"$target"', down)
         self.assertIn('--comment "$owned"', down)
+        self.assertIn('sudo cmp -s "$root/carrier.conf" "$carrier_config"', down)
+        self.assertIn('sudo unlink "$carrier_config"', down)
+        self.assertLess(down.index('sudo unlink "$carrier_config"'), down.index("sudo nmcli general reload conf"))
         self.assertNotIn("iptables -F", down)
         self.assertNotIn("ufw reset", down)
         self.assertNotIn("sysctl -w", up + down)

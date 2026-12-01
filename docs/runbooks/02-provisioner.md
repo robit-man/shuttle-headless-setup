@@ -50,6 +50,7 @@ cat /proc/sys/net/ipv4/ip_forward
 ip -4 route show default
 sudo ss -ulpn
 sudo ss -tlpn
+cat .state/carrier.conf
 cat .state/network-up.sh
 cat .state/network-down.sh
 ```
@@ -57,7 +58,10 @@ cat .state/network-down.sh
 The generated setup:
 
 - Creates one named non-autoconnect NetworkManager profile on the dedicated
-  NIC, with a static address and `never-default`; it does not alter Wi-Fi.
+  NIC, with a static address and `never-default`. A run-owned setting under
+  `/run/NetworkManager/conf.d` keeps that address through a carrier reset on the
+  exact provisioning NIC. Cleanup removes the setting and reloads NetworkManager's
+  configuration.
 - Starts known-MAC-only DHCP/TFTP and an HTTP server bound to the provisioning
   address. It is still a DHCP authority: **use a direct cable only**.
 - Installs three exact NAT/FORWARD rules, scoped to the one target `/32`, the
@@ -96,14 +100,29 @@ Read the generated run ID with `./shuttle status`. Use its unit prefix:
 ```bash
 sudo systemctl status shuttle-pxe-RUNPREFIX-dhcp shuttle-pxe-RUNPREFIX-http
 sudo journalctl --namespace=shuttle-setup -u shuttle-pxe-RUNPREFIX-dhcp -n 30 --no-pager
-curl -I http://SERVER_IP:8089/ubuntu/vmlinuz
-curl -I http://SERVER_IP:8089/ubuntu/initrd
+curl -fsSI --retry 5 --retry-connrefused http://SERVER_IP:8089/ubuntu/vmlinuz
+curl -fsSI --retry 5 --retry-connrefused http://SERVER_IP:8089/ubuntu/initrd
 ip -4 route get 1.1.1.1
+ip -4 -br address show dev ACTUAL_PXE_NIC
 ```
 
-The default Internet route must remain the original uplink. Check actual TFTP
-transfers of shim, GRUB and `grub/grub.cfg` when a TFTP client is available,
-and compare bytes/checksums. A syntax check alone is not a physical PXE test.
+The default Internet route must remain the original uplink. Before requesting
+a PXE retry, verify that the provisioner's static address is still assigned and
+compare the files returned by TFTP with the local copies:
+
+```bash
+(
+  set -e -o pipefail
+  for asset in shimx64.efi grubx64.efi grub/grub.cfg; do
+    curl -fsS --max-time 6 "tftp://SERVER_IP/$asset" | cmp - ".state/tftp/$asset"
+  done
+)
+```
+
+Root-run dnsmasq requires the other-read bit on each TFTP file. The generated
+boot files use mode 644 within the mode-700 private run tree. Keep the installer
+seed, keys and credentials private. See [troubleshooting](../TROUBLESHOOTING.md)
+for runs prepared with earlier tools.
 
 This kit deliberately omits shared-LAN DHCP/ProxyDHCP automation. Use a
 dedicated provisioning VLAN/cable or an operator-managed existing PXE authority.

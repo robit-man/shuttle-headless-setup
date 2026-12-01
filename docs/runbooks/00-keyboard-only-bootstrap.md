@@ -64,10 +64,19 @@ follow the named menus:
 1. Power on and tap **Delete** to enter Setup.
 2. Open **Advanced → OnBoard Device Configuration**. Check that **OnBoard LAN
    Function** and **Onboard LAN Boot ROM** are both **Enabled**.
-3. In **Boot → Boot Device Priority**, choose the UEFI network option for the
-   first boot when the firmware lists one. Use the entry shown by this unit.
-4. Press **F4**, then **Enter** to save changes and exit. Leave the keyboard
-   alone while the agent checks for DHCP/PXE.
+3. Press **F4**, then **Enter** to save any changes and restart. Choose the
+   visible **UEFI IPv4/PXE** entry in the one-time boot menu if available. To
+   use **Boot → Boot Device Priority** instead, set the visible UEFI network
+   entry first and save with **F4**. If the entry appears only after enabling
+   LAN Boot ROM and restarting, return to Setup to select it.
+4. Leave the keyboard alone after starting the network boot while the agent
+   checks for DHCP/PXE.
+
+On the verified XH410G, the direct link showed carrier and received zero frames
+after a blind attempt. A temporary PCIe graphics card exposed the disabled LAN
+Boot ROM setting. Enabling it at the console produced UEFI PXE traffic. Move
+to a console once a healthy direct connection and a measured startup show no
+PXE request. Another blind `+` can reverse the selected setting.
 
 ## 2. Recorded XH510G2 keyboard sequence
 

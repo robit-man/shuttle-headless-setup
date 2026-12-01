@@ -78,7 +78,8 @@ retiring temporary handoff copies. Preserve the Shuttle's persistent Relay ident
 - The selected disk serial and machine ID match the installed SSD system.
 - UEFI disk boot is verified, and Ubuntu's SSD entry precedes PXE as intended.
 - Password-only SSH works from a client with public-key authentication disabled.
-- The account can use sudo with its password and write/fsync/read `/srv/data`.
+- The account can use sudo with its password and write/fsync/read in its home
+  directory. The verification report records measured filesystem capacity.
 - Networking, storage, SSH and systemd health checks pass; failures are explained
   and resolved rather than hidden.
 - The normal-LAN DHCP address and installed host key are verified after moving.

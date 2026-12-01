@@ -32,6 +32,13 @@ ip -s link show dev ACTUAL_PXE_NIC
 sudo timeout 45 tcpdump -ni ACTUAL_PXE_NIC -c 100 -e 'arp or (udp port 67 or 68)'
 ```
 
+For a USB Ethernet adapter, check `lsusb`, `ip -br link`, and
+`sudo journalctl -k --since '2 minutes ago'` after inserting it. If the kernel
+reports `unable to enumerate USB device` or `error -71`, try an alternate
+rear data port on the workstation and check again. Continue when Linux lists
+the new Ethernet interface and reports carrier. The verified XH410G run used a
+Realtek USB Ethernet adapter that initialized after moving to a rear port.
+
 If the dedicated interface is administratively down, bring only that interface
 up (`sudo ip link set dev ACTUAL_PXE_NIC up`) before capturing. This does not
 assign an IP/gateway or justify changing the uplink. A hardware label can seed

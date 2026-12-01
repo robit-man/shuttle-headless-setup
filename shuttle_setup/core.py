@@ -11,6 +11,10 @@ import subprocess
 import tempfile
 
 
+EFI_SIZE_GIB = 1
+MIN_ROOT_BYTES = 5_000_000_000  # Ubuntu Server's minimum ISO installation storage
+
+
 class SetupError(Exception):
     """An actionable failure that must stop the current phase."""
 
@@ -41,7 +45,9 @@ def load_config(path):
     require(data["username"] not in ("root", "nobody"), "Choose an ordinary operator account")
     require(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,61}[a-z0-9]", data["hostname"]), "Invalid hostname")
     require(type(data["http_port"]) is int and 1024 <= data["http_port"] <= 65535, "Invalid HTTP port")
-    require(type(data["root_gib"]) is int and 16 <= data["root_gib"] <= 512, "Invalid root partition size")
+    # Keep the legacy field in the digest so existing private runs can resume.
+    if "root_gib" in data:
+        require(type(data["root_gib"]) is int and 16 <= data["root_gib"] <= 512, "Invalid legacy root partition size")
     require(re.fullmatch(r"ubuntu-24\.04\.\d+-live-server-amd64\.iso", data["iso_filename"]), "Use an Ubuntu 24.04 amd64 server ISO filename")
     require(data["release_url"] == "https://releases.ubuntu.com/24.04/", "Use the official Ubuntu release directory")
     require(data["timezone"] == "Etc/UTC", "Use Etc/UTC; change timezone after installation if desired")
@@ -106,7 +112,7 @@ def initialize(directory, config):
     return Run(root, config)
 
 
-def select_disk(report, serial, root_gib, allow_existing=False):
+def select_disk(report, serial, allow_existing=False):
     """Never choose by device index, size alone, model, or first-match order."""
     require(report.get("uefi") is True, "Installation requires a confirmed UEFI boot")
     require(serial and serial.strip() == serial and not serial.startswith("REPLACE"), "Provide the measured, stripped short serial")
@@ -114,7 +120,7 @@ def select_disk(report, serial, root_gib, allow_existing=False):
     require(len(matches) == 1, "Short serial must identify exactly one whole disk")
     disk = matches[0]
     require(re.fullmatch(r"[A-Za-z0-9_.:-]+", disk.get("udev_serial", "")), "Missing or unsafe udev ID_SERIAL; do not guess its NVMe suffix")
-    require(int(disk["size_bytes"]) >= (root_gib + 18) * 1024**3, "Disk cannot fit EFI, root and a useful data partition")
+    require(int(disk["size_bytes"]) >= EFI_SIZE_GIB * 1024**3 + MIN_ROOT_BYTES, "Disk cannot fit the EFI partition and minimum Ubuntu root filesystem")
     require(not disk.get("mounted"), "Selected disk has mounted filesystems")
     require(
         allow_existing or not (disk.get("has_children") or disk.get("signatures")),

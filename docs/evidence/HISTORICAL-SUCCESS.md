@@ -47,8 +47,9 @@ were checked, and actual TFTP transfers matched local bytes.
 Recorded installed state:
 
 - Ubuntu 24.04.5; kernel `6.8.0-147-generic`.
-- GPT with 1 GiB EFI, 128 GiB ext4 root, approximately 802.5 GiB data partition
-  at `/srv/data`, plus 4 GiB swap.
+- GPT with 1 GiB EFI, 128 GiB ext4 root, a separate approximately 802.5 GiB data
+  partition, and a 4 GiB swap file. See [the current install procedure](../runbooks/04-install.md)
+  for the layout used on new installations.
 - Approximately 789 GiB available on the new data filesystem after overhead;
   zero reserved blocks applied only to data.
 - User write/fsync/read verification passed.

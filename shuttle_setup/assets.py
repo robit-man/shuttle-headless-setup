@@ -75,10 +75,15 @@ def prepare(run, cache=None):
     for name, candidates in choices.items():
         source = next((Path(p) for p in candidates if Path(p).is_file()), None)
         require(source is not None, f"Install the signed Ubuntu loader package for {name}")
-        shutil.copyfile(source, root / "tftp" / name)
+        destination = root / "tftp" / name
+        shutil.copyfile(source, destination)
+        # dnsmasq running as root serves only files with the other-read bit.
+        destination.chmod(0o644)
     legacy = Path("/usr/lib/ipxe/undionly.kpxe")
     if legacy.is_file():
-        shutil.copyfile(legacy, root / "tftp/undionly.kpxe")
+        destination = root / "tftp/undionly.kpxe"
+        shutil.copyfile(legacy, destination)
+        destination.chmod(0o644)
     paths = [iso, folder / "vmlinuz", folder / "initrd", *(root / "tftp" / name for name in choices)]
     if (root / "tftp/undionly.kpxe").is_file():
         paths.append(root / "tftp/undionly.kpxe")

@@ -10,7 +10,6 @@
   "dns_servers": ["1.1.1.1", "8.8.8.8"],
   "username": "shuttle",
   "hostname": "shuttle-headless",
-  "root_gib": 128,
   "timezone": "Etc/UTC",
   "release_url": "https://releases.ubuntu.com/24.04/",
   "iso_filename": "ubuntu-24.04.5-live-server-amd64.iso",

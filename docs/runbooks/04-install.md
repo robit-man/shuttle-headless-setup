@@ -25,8 +25,10 @@ another machine. The package records both serial forms from real inventory.
 
 The plan rejects duplicate/missing serials, unknown udev identity, an undersized
 disk, mounted filesystems, non-UEFI boot and existing signatures/partitions.
-It shows the selected disk and the default layout: 1 GiB EFI, configurable
-128 GiB root, remaining space for `/srv/data`, and 4 GiB swap.
+It shows the selected disk and its measured capacity. The approved disk gets
+a 1 GiB EFI partition and an ext4 root partition that fills the rest of the
+disk. The Ubuntu installer sizes any swap file. The plan checks that the disk
+can fit the EFI partition and Ubuntu's [minimum ISO installation storage](https://ubuntu.com/server/docs/reference/installation/system-requirements/).
 
 If there is existing data, explain the exact erase impact and obtain explicit
 approval before adding `--allow-existing-data`. That flag never permits a
@@ -49,10 +51,7 @@ releasing the early-command pause. Subiquity re-reads `/autoinstall.yaml` after
 early commands, as documented by Canonical.
 
 The password is generated locally; only its SHA-512 hash is in the seed. The
-installed account has password SSH enabled through a user-specific Match block;
-global/root password login is not enabled by this workflow. `/srv/data` is
-owned by that account; zero ext4 reserved blocks applies to this data partition,
-not the root filesystem.
+installed account has password SSH enabled through a user-specific Match block.
 
 ## Observe and resume without replay
 

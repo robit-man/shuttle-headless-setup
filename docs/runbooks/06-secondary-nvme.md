@@ -69,7 +69,7 @@ For each application that needs the disks, add a reviewed drop-in:
 
 ```ini
 [Unit]
-RequiresMountsFor=/srv/data /srv/bulk
+RequiresMountsFor=/srv/bulk
 
 [Service]
 ExecStartPre=/usr/bin/mountpoint -q /srv/bulk
