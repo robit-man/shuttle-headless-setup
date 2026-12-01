@@ -138,6 +138,37 @@ installer key and served seed, with PXE stopped. Preserve required private
 verification/identity records for future recovery. A later agent can start from
 those records and the owner's credentials; no conversation memory is required.
 
+## Equipment label
+
+After LAN SSH and Relay verification, open the local [label generator](../index.html)
+and fill it from this Shuttle's private run state and the owner's choices.
+Use choices already given during setup and leave unspecified optional fields blank.
+
+| Generator field | What to enter |
+| --- | --- |
+| Company / org and Header info | The owner's organization and site or department. |
+| System title | The owner-assigned equipment name, such as `SHUTTLE-03`. Use the verified hostname if the owner gave no separate name. |
+| Node / hostname and Node version | The verified OS hostname and the owner-supplied version, if any. |
+| QR identifier | The exact 64-character Relay key produced on this Shuttle. Enter the key by itself. |
+| Username and Password | The verified SSH account. Enable **Print password in clear text** when the owner wants it visible. Otherwise clear the checkbox or leave the password blank. |
+| MAC address and IP address | The observed Ethernet MAC. Leave IP blank for DHCP, including a reservation tied to one router. Include an address only if it is configured to be stable across the intended networks. |
+| System specifications | Use the measured CPU, graphics, memory, installed storage and OS. Fill the asset and role fields from the owner's designation or the verified inventory. Leave unknown fields blank. |
+
+Use white on black and export a 4 × 6 inch, 300 DPI PNG unless the owner
+requests another format. Use **Print 4 × 6** to save a PDF if needed. Check the
+preview for the intended title, hostname, site and password visibility. Scan
+the exported QR locally and compare its payload with the retained Relay key.
+
+Save the exports in `private/labels/` under the run's ignored state directory
+with mode `600`, using filenames based on the equipment name. Keep the actual
+credentials out of the reusable HTML and repository. Deliver the label in the
+private handoff or via an owner-approved destination for its contents. A
+password-visible copy contains both the login password and Relay access key.
+
+Show the finished label to the owner at the end of setup and ask, “Are you
+satisfied with the label, or would you like any changes?” Regenerate and verify
+the export if the owner requests a revision.
+
 ## Existing OS: enable password login without reinstalling
 
 If a trusted SSH/key/console login already exists, preserve the OS and disks.

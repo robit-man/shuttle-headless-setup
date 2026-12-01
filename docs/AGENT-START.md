@@ -88,6 +88,8 @@ retiring temporary handoff copies. Preserve the Shuttle's persistent Relay ident
   is ready, and the actual produced Relay key is retained privately.
 - The user receives actual `ssh USER@IP`, username, fresh password, verified
   fingerprint, TTY URL and **Relay key** together, including on the first run.
+- The owner receives the verified [equipment label](runbooks/05-first-login-and-handoff.md#equipment-label)
+  privately and is asked whether they are satisfied with it or want changes.
 
 Scope covers OS setup and this required remote-access service. Do not extend
 it into unrelated application deployments or production-data copies.

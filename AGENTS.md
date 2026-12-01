@@ -116,6 +116,10 @@ SSH response after approval is an unknown outcome: inspect; do not replay.
   Relay key produced on the Shuttle**, plus the TTY URL. Keep Relay running;
   cleanup applies to the temporary provisioner. If a check fails, state it
   clearly and continue repair. Do not cycle Relay just to recover its key.
+- At the end of setup, create and verify the equipment label using the
+  [label instructions](docs/runbooks/05-first-login-and-handoff.md#equipment-label).
+  Show the owner the private export and ask whether they are satisfied with
+  the label or want any changes.
 - Keep brief progress updates during work. Report measured facts and remaining
   uncertainty; do not quote a transfer ETA before measuring the current stage.
 
