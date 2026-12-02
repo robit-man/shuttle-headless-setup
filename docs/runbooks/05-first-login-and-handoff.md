@@ -109,25 +109,37 @@ occurred; a password/login result from another address is not final evidence.
 
 ## Install Node.js and npm
 
-For a fresh installation, run this on the installed Shuttle in a Bash SSH
-session as the non-root account (normally `shuttle`). Use the pinned nvm
-`v0.41.0` installer. The `22` selector fetches the newest release in the Node.js
-22 line, and `--latest-npm` upgrades npm to the newest version compatible with it.
+Run this on the installed Shuttle in a Bash SSH session as the non-root
+account (normally `shuttle`). It bootstraps nvm `v0.41.0` when needed, resolves
+the newest Node.js 24.x release, and checks that it is at least `24.14.0` before
+installing it with the latest compatible npm. The default alias pins the exact
+installed Node.js release. Rerun the block to move the pin to a newer 24.x release.
 [nvm release](https://github.com/nvm-sh/nvm/releases/tag/v0.41.0) · [nvm usage](https://github.com/nvm-sh/nvm/blob/v0.41.0/README.md)
 
 ```bash
 (
   set -e
   export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-  mkdir -p "$NVM_DIR"
-  nvm_installer=$(mktemp)
-  trap 'unlink -- "$nvm_installer"' EXIT
-  curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh \
-    -o "$nvm_installer"
-  PROFILE="$HOME/.bashrc" bash "$nvm_installer"
+  if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
+    mkdir -p "$NVM_DIR"
+    nvm_installer=$(mktemp)
+    trap 'unlink -- "$nvm_installer"' EXIT
+    curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh \
+      -o "$nvm_installer"
+    PROFILE="$HOME/.bashrc" bash "$nvm_installer"
+  fi
   . "$NVM_DIR/nvm.sh"
-  nvm install --latest-npm 22
-  nvm alias default 22
+
+  node_release=$(nvm version-remote 24)
+  if [[ ! "$node_release" =~ ^v24\.([0-9]+)\.[0-9]+$ ]] ||
+    (( BASH_REMATCH[1] < 14 )); then
+    printf 'Expected Node.js 24.x at or above 24.14.0, got %s\n' "$node_release" >&2
+    exit 1
+  fi
+  nvm install --latest-npm "$node_release"
+  nvm alias default "$node_release"
+  node --version
+  npm --version
 )
 ```
 
@@ -142,10 +154,11 @@ command -v node
 command -v npm
 ```
 
-The default and active Node.js versions should match and start with `v22.`.
+The default and active Node.js versions should match and be `v24.14.0` or
+newer within `v24.x`.
 Both binaries should resolve under `$NVM_DIR/versions/node/`. Record the
 versions in the private run notes. For non-interactive commands, source
-`$NVM_DIR/nvm.sh` explicitly and run `nvm use 22` before invoking Node.js or npm.
+`$NVM_DIR/nvm.sh` explicitly and run `nvm use default` before invoking Node.js or npm.
 
 ## Final handoff — required
 

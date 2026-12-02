@@ -10,7 +10,7 @@ The kit supplies private per-run state, authenticated Ubuntu downloads,
 UEFI/legacy inspection boot files, isolated-network scripts, a paused installer,
 serial-pinned disk approval, first-login verification and a credential handoff.
 Post-install setup includes the upstream headless Relay installer and
-[Node.js 22 with npm under nvm](docs/runbooks/05-first-login-and-handoff.md#install-nodejs-and-npm).
+[Node.js 24.14.0 or newer in the 24.x line, with npm under nvm](docs/runbooks/05-first-login-and-handoff.md#install-nodejs-and-npm).
 Unrelated application deployments are outside its scope.
 
 ## Start with an agent
