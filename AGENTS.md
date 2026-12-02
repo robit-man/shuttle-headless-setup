@@ -109,6 +109,9 @@ SSH response after approval is an unknown outcome: inspect; do not replay.
   with key authentication disabled, verify the expected system disk and
   machine ID, and check SSD boot and system health. Report available storage
   and test write/fsync/read access in the installed account's home directory.
+- On a new installation, [enable passwordless sudo](docs/runbooks/05-first-login-and-handoff.md#enable-passwordless-sudo)
+  for the verified Shuttle account and confirm `sudo -k -n /usr/bin/id -u`
+  returns `0` before handoff.
 - Complete the required headless Relay install before the final handoff. Use
   upstream's canonical instructions, check the correct per-user Relay is ready,
   and do not replace its real key with a placeholder or a workstation SSH key.

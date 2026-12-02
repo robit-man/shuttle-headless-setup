@@ -18,11 +18,11 @@ change on an untrusted network is not explained merely by an installation plan.
 Never disable strict host checking or replace the pin silently.
 
 Verification uses the generated password with **public-key authentication
-disabled**, then password sudo. It checks the expected MAC and system-disk
-serial behind `/`, UEFI/ext4 disk boot, machine ID, home directory ownership,
-a write/fsync/read as the account, effective password SSH and failed systemd
-units. It records root filesystem capacity and the available space at `/` and
-the account's home in private `reports/verification.json`.
+disabled** and runs the privileged checks with sudo. It checks the expected MAC,
+system-disk serial behind `/`, UEFI/ext4 disk boot, machine ID, ownership of the
+home directory, a write/fsync/read as the account, effective password SSH and
+failed systemd units. It records root filesystem capacity and the available space
+at `/` and the account's home in private `reports/verification.json`.
 
 Also inspect the actual boot entry and storage/network details:
 
@@ -106,6 +106,35 @@ namespace configuration remains installed; it is not an active boot service.
 Confirm a normal SSD boot with the PXE server stopped. The installed account
 must still be reachable. Re-run verification if a final reboot or address change
 occurred; a password/login result from another address is not final evidence.
+
+## Enable passwordless sudo
+
+On a new installation, enable passwordless sudo for the verified Shuttle
+account after password SSH and the privileged checks pass. On a recovered
+installation, apply it when the owner requests it. Use a dedicated sudoers
+drop-in for the named account. [sudoers reference](https://manpages.debian.org/trixie/sudo/sudoers.5.en.html)
+
+Open the drop-in from your authenticated SSH session.
+
+```bash
+sudo visudo -f /etc/sudoers.d/99-shuttle-nopasswd
+```
+
+Add this line, substituting the verified username if it differs from `shuttle`.
+
+```sudoers
+shuttle ALL=(ALL:ALL) NOPASSWD: ALL
+```
+
+Save the file, validate the full policy, and test as the Shuttle account.
+
+```bash
+sudo visudo -c && sudo -k -n /usr/bin/id -u
+```
+
+The last command must print `0` without a password prompt. The `-k -n` options
+test the rule without relying on a cached sudo login. If the test fails, inspect
+the account's matching rules with `sudo -l` before handoff. [sudo reference](https://manpages.debian.org/trixie/sudo/sudo.8.en.html)
 
 ## Install Node.js and npm
 
