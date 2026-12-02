@@ -9,8 +9,9 @@ start without conversation history.
 The kit supplies private per-run state, authenticated Ubuntu downloads,
 UEFI/legacy inspection boot files, isolated-network scripts, a paused installer,
 serial-pinned disk approval, first-login verification and a credential handoff.
-Post-install setup includes the upstream headless Relay installer; unrelated
-application deployments are outside its scope.
+Post-install setup includes the upstream headless Relay installer and
+[Node.js 22 with npm under nvm](docs/runbooks/05-first-login-and-handoff.md#install-nodejs-and-npm).
+Unrelated application deployments are outside its scope.
 
 ## Start with an agent
 
@@ -114,7 +115,7 @@ recovery possible without relying on agent memory.
 | [02 — Provisioner](docs/runbooks/02-provisioner.md) | Downloads, signed boot chain, isolated network |
 | [03 — Boot and inspect](docs/runbooks/03-boot-and-inspect.md) | Capture milestones and pin live SSH |
 | [04 — Install](docs/runbooks/04-install.md) | Approved serial, exact udev ID, paused autoinstall |
-| [05 — Login and handoff](docs/runbooks/05-first-login-and-handoff.md) | Password SSH, LAN migration, cleanup, final response |
+| [05 — Login and handoff](docs/runbooks/05-first-login-and-handoff.md) | Password SSH, LAN migration, cleanup, Node.js tooling, handoff |
 | [06 — Second SSD](docs/runbooks/06-secondary-nvme.md) | Adapter installation, blank-disk guards, UUID mounts |
 | [07 — Required headless Relay](docs/runbooks/07-headless-relay.md) | Upstream Debian/Ubuntu headless install, ready Relay and key handoff |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Symptom → observation → bounded next action |

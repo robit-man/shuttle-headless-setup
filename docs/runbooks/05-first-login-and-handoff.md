@@ -107,6 +107,46 @@ Confirm a normal SSD boot with the PXE server stopped. The installed account
 must still be reachable. Re-run verification if a final reboot or address change
 occurred; a password/login result from another address is not final evidence.
 
+## Install Node.js and npm
+
+For a fresh installation, run this on the installed Shuttle in a Bash SSH
+session as the non-root account (normally `shuttle`). Use the pinned nvm
+`v0.41.0` installer. The `22` selector fetches the newest release in the Node.js
+22 line, and `--latest-npm` upgrades npm to the newest version compatible with it.
+[nvm release](https://github.com/nvm-sh/nvm/releases/tag/v0.41.0) · [nvm usage](https://github.com/nvm-sh/nvm/blob/v0.41.0/README.md)
+
+```bash
+(
+  set -e
+  export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+  mkdir -p "$NVM_DIR"
+  nvm_installer=$(mktemp)
+  trap 'unlink -- "$nvm_installer"' EXIT
+  curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh \
+    -o "$nvm_installer"
+  PROFILE="$HOME/.bashrc" bash "$nvm_installer"
+  . "$NVM_DIR/nvm.sh"
+  nvm install --latest-npm 22
+  nvm alias default 22
+)
+```
+
+Open a fresh SSH session to confirm the account loads nvm automatically.
+
+```bash
+nvm --version
+nvm version default
+node --version
+npm --version
+command -v node
+command -v npm
+```
+
+The default and active Node.js versions should match and start with `v22.`.
+Both binaries should resolve under `$NVM_DIR/versions/node/`. Record the
+versions in the private run notes. For non-interactive commands, source
+`$NVM_DIR/nvm.sh` explicitly and run `nvm use 22` before invoking Node.js or npm.
+
 ## Final handoff — required
 
 ```bash

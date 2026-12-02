@@ -40,6 +40,9 @@ cannot be confirmed for blind navigation, get a temporary console before saving.
   linked upstream **headless Debian/Ubuntu installer on the Shuttle as its
   non-root account**. Verify Relay readiness and retain the actual produced key
   privately. This is required; a desktop session/tray panel is not needed.
+- On a new installation, set up [Node.js and npm](docs/runbooks/05-first-login-and-handoff.md#install-nodejs-and-npm)
+  as the Shuttle's non-root account. Use nvm to install the latest Node.js 22
+  release and compatible npm, and set the nvm default to major version `22`.
 - Do not assume the example MAC, interface names, disk serial, IP, firmware
   revision, device numbering or an old password belongs to this machine.
 - The [verification record](docs/VERIFICATION.md) covers physical XH510G2

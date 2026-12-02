@@ -47,6 +47,7 @@ Do not ask again for an action the user has already authorized.
 | SSD boots | New key, expected disk/MAC | Pin installed key; verify | Password-only login must work |
 | Verified | Health and storage results | Move to LAN, verify again, clean up | Current LAN IP is measured |
 | Post-install Relay | Runbook 07; upstream headless installer | Install on Shuttle; verify per-user Relay/key | No desktop required; keep its identity private |
+| Node.js tooling on a new install | [Runbook 05](runbooks/05-first-login-and-handoff.md#install-nodejs-and-npm) | Install nvm, Node.js 22 and compatible npm as the Shuttle user | Verify the `22` default in a fresh SSH session |
 | Finished | Fresh system verification and ready Relay | `./shuttle credentials` plus actual Relay key; private final response | Give both access methods |
 
 ## Reading sequence
@@ -86,10 +87,13 @@ retiring temporary handoff copies. Preserve the Shuttle's persistent Relay ident
 - Only owned PXE/NAT/profile changes are removed; Wi-Fi still supplies Internet.
 - The upstream headless package is installed on the Shuttle, its per-user Relay
   is ready, and the actual produced Relay key is retained privately.
+- On a new install, a fresh SSH session as the Shuttle user loads nvm and uses
+  Node.js `v22.x` and its compatible npm.
 - The user receives actual `ssh USER@IP`, username, fresh password, verified
   fingerprint, TTY URL and **Relay key** together, including on the first run.
 - The owner receives the verified [equipment label](runbooks/05-first-login-and-handoff.md#equipment-label)
   privately and is asked whether they are satisfied with it or want changes.
 
-Scope covers OS setup and this required remote-access service. Do not extend
-it into unrelated application deployments or production-data copies.
+Scope covers OS setup, required remote access, Node.js tooling and the owner
+handoff. Do not extend it into unrelated application deployments or
+production-data copies.
