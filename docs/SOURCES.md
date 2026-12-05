@@ -22,7 +22,10 @@ this publication task.
 - [Canonical Subiquity source](https://github.com/canonical/subiquity): hash-pinned schema used by `tools/check.py`.
 - [Canonical iPXE example](https://github.com/canonical/ubuntu-autoinstall-ipxe): iPXE kernel/datasource argument conventions.
 - [iPXE chainloading](https://ipxe.org/howto/chainloading): boot chain and loop avoidance.
-- [Cloudflared Quick Tunnel Tray — headless Debian/Ubuntu install](https://github.com/robit-man/cloudflared-quick-tunnel-tray#headless-install-on-debian-or-ubuntu): required post-install Relay access and produced key. The headless procedure and per-user Relay status were reviewed at upstream commit `e8c0bb80191cda481e16548ba9eba06c993077ac`; agents should read the current canonical headless instructions before installing.
+- Use the current upstream instructions for the headless Relay service and the
+  separate npm CLI. The historical headless procedure and per-user Relay status
+  were reviewed at upstream commit `e8c0bb80191cda481e16548ba9eba06c993077ac`.
+  [Quick Tunnel headless install](https://github.com/robit-man/quick-tunnel#headless-install-on-debian-or-ubuntu) · [npm package](https://www.npmjs.com/package/@robit/quick-tunnel)
 
 The example ISO is chosen for continuity with the recorded installation, not a
 claim that this point release should remain current forever. Before changing

@@ -1,9 +1,11 @@
 # 07 — Required post-install headless Relay access
 
-Install [Cloudflared Quick Tunnel Tray](https://github.com/robit-man/cloudflared-quick-tunnel-tray)
+Install [Quick Tunnel](https://github.com/robit-man/quick-tunnel)
 as part of every new Shuttle setup. Use its
-[Headless install on Debian or Ubuntu](https://github.com/robit-man/cloudflared-quick-tunnel-tray#headless-install-on-debian-or-ubuntu)
+[Headless install on Debian or Ubuntu](https://github.com/robit-man/quick-tunnel#headless-install-on-debian-or-ubuntu)
 instructions. This step is required before the final credential handoff.
+Install the npm CLI separately with the [default tools](05-first-login-and-handoff.md#install-default-tools)
+after pinning Node.js.
 
 ## Where and when to run it
 

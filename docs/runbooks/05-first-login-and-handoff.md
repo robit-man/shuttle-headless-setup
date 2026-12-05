@@ -46,7 +46,7 @@ is necessary, inspect the exact current EFI entries first.
 ## Install headless Relay access — required
 
 Complete [runbook 07](07-headless-relay.md) using the upstream
-[headless Debian/Ubuntu installer](https://github.com/robit-man/cloudflared-quick-tunnel-tray#headless-install-on-debian-or-ubuntu).
+[headless Debian/Ubuntu installer](https://github.com/robit-man/quick-tunnel#headless-install-on-debian-or-ubuntu).
 Run it on the **installed Shuttle as its non-root account**, not on the
 workstation or live installer. It needs Internet access, not a desktop session.
 Verify the correct per-user Relay is ready and retain its actual generated key
@@ -188,6 +188,37 @@ newer within `v24.x`.
 Both binaries should resolve under `$NVM_DIR/versions/node/`. Record the
 versions in the private run notes. For non-interactive commands, source
 `$NVM_DIR/nvm.sh` explicitly and run `nvm use default` before invoking Node.js or npm.
+
+## Install default tools
+
+On a new installation, run these commands on the installed Shuttle before the
+owner handoff. From the Shuttle user's SSH session, select the pinned Node.js
+version and install the Quick Tunnel npm CLI into that nvm version. The npm CLI
+is available alongside the system Relay service installed in runbook 07.
+[npm package](https://www.npmjs.com/package/@robit/quick-tunnel) · [Quick Tunnel npm instructions](https://github.com/robit-man/quick-tunnel#install-with-npm)
+
+```bash
+nvm use default &&
+  npm install --global @robit/quick-tunnel &&
+  npm list --global --depth=0 @robit/quick-tunnel &&
+  quick-tunnel --version
+```
+
+Install Docker Engine and `btop` from the Ubuntu package archive. Use `sudo`
+for Docker commands and check the daemon as well as the CLI.
+[Docker version reference](https://docs.docker.com/reference/cli/docker/version/)
+
+```bash
+sudo apt-get update &&
+  sudo apt-get install -y docker.io btop &&
+  sudo systemctl enable --now docker.service &&
+  systemctl is-enabled docker.service &&
+  sudo docker version --format '{{.Server.Version}}' &&
+  btop --version
+```
+
+Record the three tool versions in the private run notes. When moving the nvm
+pin to a newer Node.js version, run the npm block again under that version.
 
 ## Final handoff — required
 

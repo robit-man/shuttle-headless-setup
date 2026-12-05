@@ -44,6 +44,10 @@ cannot be confirmed for blind navigation, get a temporary console before saving.
   as the Shuttle's non-root account. Use nvm to install the latest Node.js 24.x
   release at or above `24.14.0` and compatible npm. Pin the installed version
   as the nvm default.
+- Before handing off a new installation, install and verify the
+  [default tools](docs/runbooks/05-first-login-and-handoff.md#install-default-tools)
+  on the Shuttle. Install `@robit/quick-tunnel` under the account's nvm default
+  and install Docker Engine (`docker.io`) and `btop` from the Ubuntu archive.
 - Do not assume the example MAC, interface names, disk serial, IP, firmware
   revision, device numbering or an old password belongs to this machine.
 - The [verification record](docs/VERIFICATION.md) covers physical XH510G2
